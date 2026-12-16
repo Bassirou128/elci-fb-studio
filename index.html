@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ELCI Facebook Studio — École en ligne C.I.</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #f59e0b;
+      --accent-dark: #d97706;
+      --green: #10b981;
+      --blue: #3b82f6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 20px; line-height: 1.5; }
+    .container { max-width: 1200px; margin: 0 auto; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--border); margin-bottom: 24px; }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .logo-badge { width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, #facc15, #ea580c); display: flex; align-items: center; justify-content: center; font-weight: 900; color: #0f172a; font-size: 16px; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35); }
+    h1 { font-size: 1.35rem; }
+    .subtitle { color: var(--muted); font-size: 0.88rem; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
+    .tab-btn { background: var(--card); color: var(--muted); border: 1px solid var(--border); padding: 10px 18px; border-radius: 10px; cursor: pointer; font-weight: 600; transition: 0.2s; }
+    .tab-btn.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .grid-2 { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 24px; }
+    @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 20px; }
+    .card h2 { font-size: 1.1rem; margin-bottom: 14px; color: #fbbf24; }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; margin-top: 12px; }
+    input, textarea, select { width: 100%; background: #0f172a; border: 1px solid var(--border); color: var(--text); padding: 10px 12px; border-radius: 8px; font-size: 0.95rem; }
+    textarea { min-height: 95px; resize: vertical; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 18px; border-radius: 9px; border: none; font-weight: 700; cursor: pointer; font-size: 0.92rem; transition: 0.2s; margin-top: 14px; }
+    .btn-primary { background: var(--accent); color: #0f172a; }
+    .btn-primary:hover { background: var(--accent-dark); }
+    .btn-green { background: var(--green); color: #052e16; }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .canvas-wrap { display: flex; flex-direction: column; align-items: center; background: #090d16; padding: 16px; border-radius: 12px; border: 1px dashed var(--border); }
+    canvas { max-width: 100%; height: auto; border-radius: 10px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+    .badge-info { display: inline-block; background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); padding: 4px 10px; border-radius: 20px; font-size: 0.78rem; margin-top: 10px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .kpi { background: #0f172a; border: 1px solid var(--border); padding: 16px; border-radius: 12px; }
+    .kpi .val { font-size: 1.7rem; font-weight: 800; color: #fbbf24; margin-top: 4px; }
+    .progress-bar { height: 10px; background: #334155; border-radius: 99px; overflow: hidden; margin-top: 8px; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #f59e0b, #10b981); width: 0%; transition: width 0.4s; }
+    .post-item { background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 12px; }
+    .post-meta { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
+    .status-msg { margin-top: 12px; padding: 10px 14px; border-radius: 8px; font-size: 0.9rem; display: none; }
+    .status-ok { display: block; background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid #10b981; }
+    .status-err { display: block; background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid #ef4444; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="brand">
+      <div class="logo-badge">ELCI</div>
+      <div>
+        <h1>ELCI Facebook Studio</h1>
+        <div class="subtitle">École en ligne C.I. — Visuels sans filigrane IA, Programmation & Réponses humaines</div>
+      </div>
+    </div>
+    <button class="btn btn-outline" onclick="switchTab('config')">Paramètres API</button>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="studio" onclick="switchTab('studio')">1. Studio Visuel & Publication</button>
+    <button class="tab-btn" data-tab="challenge" onclick="switchTab('challenge')">2. Défi Semaine (Objectif 2x-3x)</button>
+    <button class="tab-btn" data-tab="audit" onclick="switchTab('audit')">3. Audit & Réécriture Posts</button>
+    <button class="tab-btn" data-tab="config" onclick="switchTab('config')">4. Connexion Worker & Firebase</button>
+  </div>
+
+  <!-- ONGLET 1 : STUDIO VISUEL + PROGRAMMATION -->
+  <div id="tab-studio" class="panel active">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Créer une carte « 366 jours pour mieux s'exprimer en français »</h2>
+        <div class="row">
+          <div>
+            <label>Numéro du jour (1 à 366)</label>
+            <input type="number" id="dayNum" value="1" min="1" max="366" oninput="renderCard()" />
+          </div>
+          <div>
+            <label>Thème / Catégorie</label>
+            <input type="text" id="themeTag" value="ORTHOGRAPHE & ACCORD" oninput="renderCard()" />
+          </div>
+        </div>
+
+        <label>Titre de la leçon du jour</label>
+        <input type="text" id="lessonTitle" value="Ne confondez plus « censé » et « sensé »" oninput="renderCard()" />
+
+        <div class="row">
+          <div>
+            <label>Ne dites pas (Faute fréquente)</label>
+            <textarea id="dontSay" oninput="renderCard()">Il est sensé venir demain matin à l'école.</textarea>
+          </div>
+          <div>
+            <label>Dites plutôt (Forme correcte)</label>
+            <textarea id="doSay" oninput="renderCard()">Il est censé venir demain matin à l'école.</textarea>
+          </div>
+        </div>
+
+        <label>Astuce rapide du professeur</label>
+        <input type="text" id="tipText" value="Censé = supposé devoir faire | Sensé = qui a du bon sens" oninput="renderCard()" />
+
+        <div class="row">
+          <div>
+            <label>Palette de couleurs du jour</label>
+            <select id="paletteSelect" onchange="renderCard()">
+              <option value="auto">Automatique selon le numéro du jour</option>
+              <option value="0">Bleu Nuit & Or ELCI</option>
+              <option value="1">Émeraude Profond & Soleil</option>
+              <option value="2">Bordeaux Académique & Crème</option>
+              <option value="3">Indigo Royal & Mandarine</option>
+              <option value="4">Ardoise Moderne & Ambre</option>
+            </select>
+          </div>
+          <div>
+            <label>Catégorie de réponses commentaires</label>
+            <select id="postCategory">
+              <option value="francais_366">366 jours français (délai réponse : 60 min)</option>
+              <option value="video_cours">Vidéo / Cours Sciences & Philo (délai : 5 min)</option>
+            </select>
+          </div>
+        </div>
+
+        <label>Légende de la publication Facebook (avec appel à commentaire)</label>
+        <textarea id="postCaption">Jour 1 / 366 pour mieux s'exprimer en français !
+
+On fait souvent la confusion à l'écrit comme à l'oral. Retenez cette règle simple pour ne plus jamais hésiter en rédaction ou au baccalauréat.
+
+Défi en commentaire : écrivez une phrase correcte avec « censé » ou « sensé » et je vous corrige personnellement !</textarea>
+
+        <div class="row">
+          <div>
+            <label>Mode d'envoi</label>
+            <select id="publishMode" onchange="toggleScheduleInput()">
+              <option value="now">Publier immédiatement sur Facebook</option>
+              <option value="schedule">Programmer pour plus tard (Cron 1 min)</option>
+            </select>
+          </div>
+          <div id="scheduleBox" style="display:none;">
+            <label>Date et heure de publication</label>
+            <input type="datetime-local" id="scheduleTime" />
+          </div>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:10px;">
+          <button class="btn btn-green" onclick="publishCard()">Publier la carte sur Facebook</button>
+          <button class="btn btn-outline" onclick="downloadPng()">Télécharger PNG (1080×1080)</button>
+        </div>
+        <div id="publishStatus" class="status-msg"></div>
+      </div>
+
+      <div class="card">
+        <h2>Aperçu haute définition (1080×1080)</h2>
+        <div class="canvas-wrap">
+          <canvas id="elciCanvas" width="1080" height="1080"></canvas>
+          <span class="badge-info">PNG natif HTML5 Canvas — Aucune métadonnée « Contenu IA »</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ONGLET 2 : DÉFI HEBDOMADAIRE -->
+  <div id="tab-challenge" class="panel">
+    <div class="card">
+      <h2>Suivi du Défi Hebdomadaire Meta (Objectif ELCI : 2× à 3× la cible)</h2>
+      <div class="row">
+        <div>
+          <label>Objectif Publications / Reels fixé par Facebook cette semaine</label>
+          <input type="number" id="metaTargetPosts" value="4" min="1" oninput="updateChallenge()" />
+        </div>
+        <div>
+          <label>Objectif Interactions fixé par Facebook cette semaine</label>
+          <input type="number" id="metaTargetEngage" value="50" min="1" oninput="updateChallenge()" />
+        </div>
+      </div>
+
+      <div class="kpi-grid" style="margin-top:18px;">
+        <div class="kpi">
+          <div class="subtitle">Cible ELCI Publications (2,5×)</div>
+          <div class="val" id="elciGoalPosts">10 posts</div>
+          <div class="progress-bar"><div class="progress-fill" id="barPosts"></div></div>
+          <div class="subtitle" id="actualPostsLabel" style="margin-top:6px;">Publiés : 0</div>
+        </div>
+        <div class="kpi">
+          <div class="subtitle">Cible ELCI Interactions (2,5×)</div>
+          <div class="val" id="elciGoalEngage">125</div>
+          <div class="progress-bar"><div class="progress-fill" id="barEngage"></div></div>
+          <div class="subtitle" id="actualEngageLabel" style="margin-top:6px;">Réactions + Comms + Partages : 0</div>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="loadPageStats()">Actualiser les chiffres depuis la Page Facebook</button>
+    </div>
+  </div>
+
+  <!-- ONGLET 3 : AUDIT & RÉÉCRITURE -->
+  <div id="tab-audit" class="panel">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Dernières publications de la Page</h2>
+        <button class="btn btn-blue" onclick="loadPageStats()">Charger les 15 derniers posts</button>
+        <div id="postsList" style="margin-top:16px;">
+          <p class="subtitle">Clique sur le bouton ci-dessus pour analyser les performances de tes publications récentes.</p>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Diagnostic & Réécriture à fort taux de commentaires</h2>
+        <label>Colle ici un ancien post qui a fait peu de réactions</label>
+        <textarea id="weakPostInput" placeholder="Colle le texte de ton ancien post ici..."></textarea>
+        <button class="btn btn-primary" onclick="rewriteHighEngagement()">Générer une version à fort engagement</button>
+        <div id="rewriteResult" style="margin-top:16px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ONGLET 4 : CONFIGURATION -->
+  <div id="tab-config" class="panel">
+    <div class="card">
+      <h2>Paramètres de connexion (enregistrés localement dans ton navigateur)</h2>
+      <label>URL de ton Worker Cloudflare</label>
+      <input type="text" id="cfgWorkerUrl" value="https://elci-fb-autopilot.bassiroubeaga1.workers.dev" />
+
+      <label>ID Projet Firebase</label>
+      <input type="text" id="cfgFbProject" value="liseuse-elci" />
+
+      <label>Clé API Web Firebase (AIzaSy...)</label>
+      <input type="password" id="cfgFbApiKey" placeholder="Colle ta Clé API Web Firebase ici" />
+
+      <button class="btn btn-green" onclick="saveConfig()">Enregistrer la configuration</button>
+      <div id="cfgStatus" class="status-msg"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const PALETTES = [
+    { bg1: "#0f172a", bg2: "#1e3a8a", accent: "#f59e0b", pill: "#fef3c7", pillText: "#92400e" },
+    { bg1: "#064e3b", bg2: "#047857", accent: "#fbbf24", pill: "#d1fae5", pillText: "#065f46" },
+    { bg1: "#4c0519", bg2: "#881337", accent: "#facc15", pill: "#ffe4e6", pillText: "#881337" },
+    { bg1: "#1e1b4b", bg2: "#3730a3", accent: "#fb923c", pill: "#e0e7ff", pillText: "#312e81" },
+    { bg1: "#18181b", bg2: "#27272a", accent: "#f59e0b", pill: "#fef08a", pillText: "#713f12" }
+  ];
+
+  function switchTab(name) {
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.getElementById("tab-" + name).classList.add("active");
+    document.querySelector(`.tab-btn[data-tab="${name}"]`).classList.add("active");
+  }
+
+  function toggleScheduleInput() {
+    const mode = document.getElementById("publishMode").value;
+    document.getElementById("scheduleBox").style.display = mode === "schedule" ? "block" : "none";
+  }
+
+  function saveConfig() {
+    localStorage.setItem("elci_worker_url", document.getElementById("cfgWorkerUrl").value.trim());
+    localStorage.setItem("elci_fb_project", document.getElementById("cfgFbProject").value.trim());
+    localStorage.setItem("elci_fb_apikey", document.getElementById("cfgFbApiKey").value.trim());
+    const st = document.getElementById("cfgStatus");
+    st.className = "status-msg status-ok";
+    st.textContent = "Configuration enregistrée avec succès.";
+  }
+
+  function loadConfig() {
+    if (localStorage.getItem("elci_worker_url")) document.getElementById("cfgWorkerUrl").value = localStorage.getItem("elci_worker_url");
+    if (localStorage.getItem("elci_fb_project")) document.getElementById("cfgFbProject").value = localStorage.getItem("elci_fb_project");
+    if (localStorage.getItem("elci_fb_apikey")) document.getElementById("cfgFbApiKey").value = localStorage.getItem("elci_fb_apikey");
+  }
+
+  function wrapLines(ctx, text, maxWidth) {
+    const words = text.split(/\s+/);
+    const lines = [];
+    let current = "";
+    for (const word of words) {
+      const test = current ? current + " " + word : word;
+      if (ctx.measureText(test).width > maxWidth && current) {
+        lines.push(current);
+        current = word;
+      } else {
+        current = test;
+      }
+    }
+    if (current) lines.push(current);
+    return lines;
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function renderCard() {
+    const canvas = document.getElementById("elciCanvas");
+    const ctx = canvas.getContext("2d");
+    const dayNum = parseInt(document.getElementById("dayNum").value || "1", 10);
+    const themeTag = document.getElementById("themeTag").value.toUpperCase();
+    const title = document.getElementById("lessonTitle").value;
+    const dontSay = document.getElementById("dontSay").value;
+    const doSay = document.getElementById("doSay").value;
+    const tip = document.getElementById("tipText").value;
+    const palChoice = document.getElementById("paletteSelect").value;
+    const pal = palChoice === "auto" ? PALETTES[(dayNum - 1) % PALETTES.length] : PALETTES[parseInt(palChoice, 10)];
+
+    // Fond dégradé académique
+    const grad = ctx.createLinearGradient(0, 0, 1080, 1080);
+    grad.addColorStop(0, pal.bg1);
+    grad.addColorStop(1, pal.bg2);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 1080, 1080);
+
+    // Motifs géométriques discrets
+    ctx.fillStyle = "rgba(255,255,255,0.03)";
+    ctx.beginPath();
+    ctx.arc(980, 120, 260, 0, Math.PI * 2);
+    ctx.fill();
+
+    // En-tête : Série + Logo circulaire jaune-orange École en Ligne C.I.
+    ctx.fillStyle = pal.accent;
+    ctx.font = "bold 26px 'Segoe UI', sans-serif";
+    ctx.fillText("366 JOURS POUR MIEUX S'EXPRIMER EN FRANÇAIS", 65, 92);
+
+    // Badge Jour X / 366
+    roundRect(ctx, 65, 118, 230, 52, 26);
+    ctx.fillStyle = pal.pill;
+    ctx.fill();
+    ctx.fillStyle = pal.pillText;
+    ctx.font = "800 26px 'Segoe UI', sans-serif";
+    ctx.fillText(`JOUR ${dayNum} / 366`, 95, 153);
+
+    // Pilule Thème
+    roundRect(ctx, 315, 118, 430, 52, 26);
+    ctx.fillStyle = "rgba(255,255,255,0.12)";
+    ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "700 22px 'Segoe UI', sans-serif";
+    ctx.fillText(themeTag.slice(0, 28), 342, 152);
+
+    // Logo circulaire jaune-orange en haut à droite
+    const logoGrad = ctx.createLinearGradient(880, 60, 1010, 190);
+    logoGrad.addColorStop(0, "#facc15");
+    logoGrad.addColorStop(1, "#ea580c");
+    ctx.beginPath();
+    ctx.arc(945, 125, 66, 0, Math.PI * 2);
+    ctx.fillStyle = logoGrad;
+    ctx.fill();
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = "#ffffff";
+    ctx.stroke();
+
+    ctx.fillStyle = "#0f172a";
+    ctx.textAlign = "center";
+    ctx.font = "900 28px 'Segoe UI', sans-serif";
+    ctx.fillText("ELCI", 945, 122);
+    ctx.font = "700 13px 'Segoe UI', sans-serif";
+    ctx.fillText("ÉCOLE EN LIGNE", 945, 144);
+    ctx.textAlign = "left";
+
+    // Titre principal de la leçon
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "800 46px 'Segoe UI', sans-serif";
+    const titleLines = wrapLines(ctx, title, 950).slice(0, 2);
+    titleLines.forEach((line, idx) => {
+      ctx.fillText(line, 65, 255 + idx * 58);
+    });
+
+    // Encadré ROUGE : Ne dites pas
+    roundRect(ctx, 65, 365, 950, 225, 24);
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
+    roundRect(ctx, 65, 365, 18, 225, 8);
+    ctx.fillStyle = "#dc2626";
+    ctx.fill();
+
+    ctx.fillStyle = "#dc2626";
+    ctx.font = "800 26px 'Segoe UI', sans-serif";
+    ctx.fillText("NE DITES PAS :", 110, 418);
+
+    ctx.fillStyle = "#1e293b";
+    ctx.font = "600 34px 'Segoe UI', sans-serif";
+    wrapLines(ctx, dontSay, 870).slice(0, 3).forEach((line, idx) => {
+      ctx.fillText(line, 110, 472 + idx * 46);
+    });
+
+    // Encadré VERT : Dites plutôt
+    roundRect(ctx, 65, 620, 950, 225, 24);
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
+    roundRect(ctx, 65, 620, 18, 225, 8);
+    ctx.fillStyle = "#059669";
+    ctx.fill();
+
+    ctx.fillStyle = "#059669";
+    ctx.font = "800 26px 'Segoe UI', sans-serif";
+    ctx.fillText("DITES PLUTÔT :", 110, 673);
+
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "700 34px 'Segoe UI', sans-serif";
+    wrapLines(ctx, doSay, 870).slice(0, 3).forEach((line, idx) => {
+      ctx.fillText(line, 110, 727 + idx * 46);
+    });
+
+    // Astuce mémo en bas
+    roundRect(ctx, 65, 878, 950, 92, 18);
+    ctx.fillStyle = "rgba(255,255,255,0.12)";
+    ctx.fill();
+    ctx.fillStyle = pal.accent;
+    ctx.font = "800 24px 'Segoe UI', sans-serif";
+    ctx.fillText("ASTUCE : " + tip.slice(0, 56), 95, 933);
+
+    // Pied de page
+    ctx.fillStyle = "rgba(255,255,255,0.75)";
+    ctx.font = "600 22px 'Segoe UI', sans-serif";
+    ctx.fillText("École en ligne C.I. — Réussir ensemble chaque jour", 65, 1028);
+    ctx.textAlign = "right";
+    ctx.fillText("Partagez pour aider un élève", 1015, 1028);
+    ctx.textAlign = "left";
+  }
+
+  function downloadPng() {
+    const canvas = document.getElementById("elciCanvas");
+    const dayNum = document.getElementById("dayNum").value || "1";
+    const link = document.createElement("a");
+    link.download = `ELCI_366_Jour_${dayNum}.png`;
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+  }
+
+  async function publishCard() {
+    const st = document.getElementById("publishStatus");
+    const workerUrl = document.getElementById("cfgWorkerUrl").value.trim();
+    const message = document.getElementById("postCaption").value.trim();
+    const mode = document.getElementById("publishMode").value;
+    const imageBase64 = document.getElementById("elciCanvas").toDataURL("image/png");
+
+    st.className = "status-msg status-ok";
+    st.textContent = "Envoi en cours vers École en ligne C.I....";
+
+    try {
+      if (mode === "now") {
+        const res = await fetch(`${workerUrl}/api/publish`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ type: "image", message, imageBase64 })
+        });
+        const data = await res.json();
+        if (data.error) throw new Error(data.error.message || JSON.stringify(data.error));
+        st.className = "status-msg status-ok";
+        st.textContent = "Publication publiée sur Facebook avec succès ! ID : " + (data.post_id || data.id);
+      } else {
+        const project = document.getElementById("cfgFbProject").value.trim();
+        const apiKey = document.getElementById("cfgFbApiKey").value.trim();
+        const dt = document.getElementById("scheduleTime").value;
+        if (!apiKey || !dt) throw new Error("Renseigne la Clé API Firebase (onglet 4) et la date de programmation.");
+        const scheduledAt = new Date(dt).getTime();
+
+        const fsUrl = `https://firestore.googleapis.com/v1/projects/${project}/databases/(default)/documents/fb_scheduled_posts?key=${apiKey}`;
+        const fsRes = await fetch(fsUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            fields: {
+              type: { stringValue: "image" },
+              category: { stringValue: document.getElementById("postCategory").value },
+              message: { stringValue: message },
+              imageBase64: { stringValue: imageBase64 },
+              scheduledAt: { integerValue: String(scheduledAt) },
+              status: { stringValue: "pending" }
+            }
+          })
+        });
+        if (!fsRes.ok) throw new Error("Erreur d'enregistrement Firestore.");
+        st.className = "status-msg status-ok";
+        st.textContent = "Publication programmée ! Le robot Cloudflare la publiera automatiquement à l'heure prévue.";
+      }
+    } catch (err) {
+      st.className = "status-msg status-err";
+      st.textContent = "Erreur : " + err.message;
+    }
+  }
+
+  let cachedPosts = [];
+
+  async function loadPageStats() {
+    const workerUrl = document.getElementById("cfgWorkerUrl").value.trim();
+    const list = document.getElementById("postsList");
+    list.innerHTML = "<p class='subtitle'>Chargement des statistiques Facebook...</p>";
+
+    try {
+      const res = await fetch(`${workerUrl}/api/posts`);
+      const json = await res.json();
+      cachedPosts = json.data || [];
+
+      let totalEngage = 0;
+      list.innerHTML = "";
+      cachedPosts.forEach(p => {
+        const likes = p.likes?.summary?.total_count || 0;
+        const comms = p.comments?.summary?.total_count || 0;
+        const shares = p.shares?.count || 0;
+        totalEngage += likes + comms + shares;
+
+        const div = document.createElement("div");
+        div.className = "post-item";
+        div.innerHTML = `
+          <div class="post-meta">
+            <span>${new Date(p.created_time).toLocaleDateString("fr-FR")}</span>
+            <span>J'aime : ${likes} | Comms : ${comms} | Partages : ${shares}</span>
+          </div>
+          <div>${(p.message || "(Publication média sans texte)").slice(0, 180)}...</div>
+        `;
+        list.appendChild(div);
+      });
+
+      updateChallenge(cachedPosts.length, totalEngage);
+    } catch (err) {
+      list.innerHTML = `<p class='status-msg status-err'>Erreur : ${err.message}</p>`;
+    }
+  }
+
+  function updateChallenge(postsCount = cachedPosts.length, engageCount = 0) {
+    const tPosts = parseInt(document.getElementById("metaTargetPosts").value || "4", 10);
+    const tEngage = parseInt(document.getElementById("metaTargetEngage").value || "50", 10);
+    const goalP = Math.ceil(tPosts * 2.5);
+    const goalE = Math.ceil(tEngage * 2.5);
+
+    document.getElementById("elciGoalPosts").textContent = `${goalP} posts`;
+    document.getElementById("elciGoalEngage").textContent = `${goalE}`;
+    document.getElementById("actualPostsLabel").textContent = `Récents chargés : ${postsCount} / ${goalP}`;
+    document.getElementById("actualEngageLabel").textContent = `Interactions cumulées : ${engageCount} / ${goalE}`;
+    document.getElementById("barPosts").style.width = Math.min(100, (postsCount / goalP) * 100) + "%";
+    document.getElementById("barEngage").style.width = Math.min(100, (engageCount / goalE) * 100) + "%";
+  }
+
+  function rewriteHighEngagement() {
+    const raw = document.getElementById("weakPostInput").value.trim();
+    const out = document.getElementById("rewriteResult");
+    if (!raw) return;
+
+    const improved = `90 % des élèves font encore cette erreur en devoir !\n\n${raw}\n\nTest rapide en commentaire : écris « A » si tu maîtrisais déjà cette règle ou « B » si tu viens de l'apprendre (je réponds à chacun en commentaire) !`;
+    out.innerHTML = `
+      <label>Version optimisée (accroche choc + appel à commentaire)</label>
+      <textarea readonly>${improved}</textarea>
+      <button class="btn btn-green" onclick="document.getElementById('postCaption').value = document.querySelector('#rewriteResult textarea').value; switchTab('studio');">Envoyer vers le Studio de publication</button>
+    `;
+  }
+
+  loadConfig();
+  renderCard();
+  updateChallenge(0, 0);
+</script>
+</body>
+</html>
