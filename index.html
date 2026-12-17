@@ -11,51 +11,54 @@
       --border: #334155;
       --text: #f8fafc;
       --muted: #94a3b8;
-      --accent: #f59e0b;
-      --accent-dark: #d97706;
+      --accent: #e05a00;
+      --accent-hover: #c2410c;
       --green: #10b981;
       --blue: #3b82f6;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
     body { background: var(--bg); color: var(--text); padding: 20px; line-height: 1.5; }
-    .container { max-width: 1200px; margin: 0 auto; }
-    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--border); margin-bottom: 24px; }
+    .container { max-width: 1240px; margin: 0 auto; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; padding-bottom: 18px; border-bottom: 1px solid var(--border); margin-bottom: 22px; }
     .brand { display: flex; align-items: center; gap: 14px; }
-    .logo-badge { width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, #facc15, #ea580c); display: flex; align-items: center; justify-content: center; font-weight: 900; color: #0f172a; font-size: 16px; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35); }
+    .logo-badge { width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, #00802b, #e05a00); display: flex; align-items: center; justify-content: center; font-weight: 900; color: #fff; font-size: 15px; border: 2px solid #fff; }
     h1 { font-size: 1.35rem; }
     .subtitle { color: var(--muted); font-size: 0.88rem; }
-    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 22px; }
     .tab-btn { background: var(--card); color: var(--muted); border: 1px solid var(--border); padding: 10px 18px; border-radius: 10px; cursor: pointer; font-weight: 600; transition: 0.2s; }
-    .tab-btn.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+    .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
     .panel { display: none; }
     .panel.active { display: block; }
-    .grid-2 { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 24px; }
-    @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+    .grid-2 { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 24px; }
+    @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 20px; }
-    .card h2 { font-size: 1.1rem; margin-bottom: 14px; color: #fbbf24; }
-    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; margin-top: 12px; }
-    input, textarea, select { width: 100%; background: #0f172a; border: 1px solid var(--border); color: var(--text); padding: 10px 12px; border-radius: 8px; font-size: 0.95rem; }
-    textarea { min-height: 95px; resize: vertical; }
+    .card h2 { font-size: 1.08rem; margin-bottom: 12px; color: #fb923c; }
+    label { display: block; font-size: 0.84rem; color: var(--muted); margin-bottom: 5px; margin-top: 11px; }
+    input, textarea, select { width: 100%; background: #0f172a; border: 1px solid var(--border); color: var(--text); padding: 10px 12px; border-radius: 8px; font-size: 0.94rem; }
+    textarea { min-height: 210px; resize: vertical; line-height: 1.5; }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 18px; border-radius: 9px; border: none; font-weight: 700; cursor: pointer; font-size: 0.92rem; transition: 0.2s; margin-top: 14px; }
-    .btn-primary { background: var(--accent); color: #0f172a; }
-    .btn-primary:hover { background: var(--accent-dark); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
     .btn-green { background: var(--green); color: #052e16; }
     .btn-blue { background: var(--blue); color: #fff; }
     .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
     .canvas-wrap { display: flex; flex-direction: column; align-items: center; background: #090d16; padding: 16px; border-radius: 12px; border: 1px dashed var(--border); }
-    canvas { max-width: 100%; height: auto; border-radius: 10px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
-    .badge-info { display: inline-block; background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); padding: 4px 10px; border-radius: 20px; font-size: 0.78rem; margin-top: 10px; }
+    canvas { max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 10px 28px rgba(0,0,0,0.6); }
+    .badge-info { display: inline-block; background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); padding: 4px 12px; border-radius: 20px; font-size: 0.78rem; margin-top: 10px; }
     .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-bottom: 20px; }
     .kpi { background: #0f172a; border: 1px solid var(--border); padding: 16px; border-radius: 12px; }
-    .kpi .val { font-size: 1.7rem; font-weight: 800; color: #fbbf24; margin-top: 4px; }
+    .kpi .val { font-size: 1.7rem; font-weight: 800; color: #fb923c; margin-top: 4px; }
     .progress-bar { height: 10px; background: #334155; border-radius: 99px; overflow: hidden; margin-top: 8px; }
-    .progress-fill { height: 100%; background: linear-gradient(90deg, #f59e0b, #10b981); width: 0%; transition: width 0.4s; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #e05a00, #10b981); width: 0%; transition: width 0.4s; }
     .post-item { background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 12px; }
     .post-meta { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
     .status-msg { margin-top: 12px; padding: 10px 14px; border-radius: 8px; font-size: 0.9rem; display: none; }
     .status-ok { display: block; background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid #10b981; }
     .status-err { display: block; background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid #ef4444; }
+    .preset-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .preset-chip { background: #0f172a; border: 1px solid #475569; color: #e2e8f0; padding: 6px 12px; border-radius: 20px; font-size: 0.8rem; cursor: pointer; }
+    .preset-chip:hover { border-color: #e05a00; color: #fb923c; }
   </style>
 </head>
 <body>
@@ -64,107 +67,129 @@
     <div class="brand">
       <div class="logo-badge">ELCI</div>
       <div>
-        <h1>ELCI Facebook Studio</h1>
-        <div class="subtitle">École en ligne C.I. — Visuels sans filigrane IA, Programmation & Réponses humaines</div>
+        <h1>ELCI Facebook Studio — Charte Officielle 16:9</h1>
+        <div class="subtitle">École en ligne C.I. — 366 jours pour mieux s'exprimer en français (à partir du Jour 61 • 10h20)</div>
       </div>
     </div>
     <button class="btn btn-outline" onclick="switchTab('config')">Paramètres API</button>
   </header>
 
   <div class="tabs">
-    <button class="tab-btn active" data-tab="studio" onclick="switchTab('studio')">1. Studio Visuel & Publication</button>
+    <button class="tab-btn active" data-tab="studio" onclick="switchTab('studio')">1. Studio Tableau Noir & Programmation (10h20)</button>
     <button class="tab-btn" data-tab="challenge" onclick="switchTab('challenge')">2. Défi Semaine (Objectif 2x-3x)</button>
     <button class="tab-btn" data-tab="audit" onclick="switchTab('audit')">3. Audit & Réécriture Posts</button>
     <button class="tab-btn" data-tab="config" onclick="switchTab('config')">4. Connexion Worker & Firebase</button>
   </div>
 
-  <!-- ONGLET 1 : STUDIO VISUEL + PROGRAMMATION -->
+  <!-- ONGLET 1 : STUDIO VISUEL CHARTE OFFICIELLE -->
   <div id="tab-studio" class="panel active">
     <div class="grid-2">
       <div class="card">
-        <h2>Créer une carte « 366 jours pour mieux s'exprimer en français »</h2>
-        <div class="row">
-          <div>
-            <label>Numéro du jour (1 à 366)</label>
-            <input type="number" id="dayNum" value="1" min="1" max="366" oninput="renderCard()" />
-          </div>
-          <div>
-            <label>Thème / Catégorie</label>
-            <input type="text" id="themeTag" value="ORTHOGRAPHE & ACCORD" oninput="renderCard()" />
-          </div>
+        <h2>Préparer une publication (Charte Tableau Noir ELCI)</h2>
+
+        <div class="preset-bar">
+          <button class="preset-chip" onclick="loadPreset(61)">Charger Jour 61 (GN 2/3)</button>
+          <button class="preset-chip" onclick="loadPreset(62)">Charger Jour 62 (GN 3/3)</button>
+          <button class="preset-chip" onclick="loadPreset(63)">Charger Jour 63 (Les deux points)</button>
+          <button class="preset-chip" onclick="loadPreset(64)">Charger Jour 64 (-é ou -er ?)</button>
         </div>
 
-        <label>Titre de la leçon du jour</label>
-        <input type="text" id="lessonTitle" value="Ne confondez plus « censé » et « sensé »" oninput="renderCard()" />
-
         <div class="row">
           <div>
-            <label>Ne dites pas (Faute fréquente)</label>
-            <textarea id="dontSay" oninput="renderCard()">Il est sensé venir demain matin à l'école.</textarea>
-          </div>
-          <div>
-            <label>Dites plutôt (Forme correcte)</label>
-            <textarea id="doSay" oninput="renderCard()">Il est censé venir demain matin à l'école.</textarea>
-          </div>
-        </div>
-
-        <label>Astuce rapide du professeur</label>
-        <input type="text" id="tipText" value="Censé = supposé devoir faire | Sensé = qui a du bon sens" oninput="renderCard()" />
-
-        <div class="row">
-          <div>
-            <label>Palette de couleurs du jour</label>
-            <select id="paletteSelect" onchange="renderCard()">
-              <option value="auto">Automatique selon le numéro du jour</option>
-              <option value="0">Bleu Nuit & Or ELCI</option>
-              <option value="1">Émeraude Profond & Soleil</option>
-              <option value="2">Bordeaux Académique & Crème</option>
-              <option value="3">Indigo Royal & Mandarine</option>
-              <option value="4">Ardoise Moderne & Ambre</option>
+            <label>Style du tableau noir</label>
+            <select id="boardStyle" onchange="renderBoard()">
+              <option value="lesson">Leçon / Série (avec sous-titre orange & pastille)</option>
+              <option value="compare">Comparaison (Mot 1 « ou » Mot 2 ?)</option>
+              <option value="revision">Révisions (RÉVISIONS + Jour X)</option>
             </select>
           </div>
           <div>
-            <label>Catégorie de réponses commentaires</label>
-            <select id="postCategory">
-              <option value="francais_366">366 jours français (délai réponse : 60 min)</option>
-              <option value="video_cours">Vidéo / Cours Sciences & Philo (délai : 5 min)</option>
-            </select>
+            <label>Numéro du jour (61 à 366)</label>
+            <input type="number" id="dayNum" value="61" min="1" max="366" oninput="renderBoard()" />
           </div>
         </div>
 
-        <label>Légende de la publication Facebook (avec appel à commentaire)</label>
-        <textarea id="postCaption">Jour 1 / 366 pour mieux s'exprimer en français !
+        <div id="lessonFields">
+          <div class="row">
+            <div>
+              <label>Sous-titre orange souligné (en haut du tableau)</label>
+              <input type="text" id="subTitleOrange" value="La grammaire du jour :" oninput="renderBoard()" />
+            </div>
+            <div>
+              <label>Pastille verte en bas (laisser vide si aucune)</label>
+              <input type="text" id="greenPill" value="2/3" oninput="renderBoard()" />
+            </div>
+          </div>
+          <label>Titre principal blanc sur le tableau noir</label>
+          <input type="text" id="mainBoardTitle" value="Le nom ou groupe nominal" oninput="renderBoard()" />
+        </div>
 
-On fait souvent la confusion à l'écrit comme à l'oral. Retenez cette règle simple pour ne plus jamais hésiter en rédaction ou au baccalauréat.
+        <div id="compareFields" style="display:none;">
+          <div class="row">
+            <div>
+              <label>Mot / Forme 1 (en haut)</label>
+              <input type="text" id="word1" value="AMÉNAGER" oninput="renderBoard()" />
+            </div>
+            <div>
+              <label>Mot / Forme 2 (en bas)</label>
+              <input type="text" id="word2" value="EMMÉNAGER ?" oninput="renderBoard()" />
+            </div>
+          </div>
+        </div>
 
-Défi en commentaire : écrivez une phrase correcte avec « censé » ou « sensé » et je vous corrige personnellement !</textarea>
+        <label>Texte complet de la publication Facebook (modèle ELCI)</label>
+        <textarea id="postCaption">𝟯𝟲𝟲 𝗷𝗼𝘂𝗿𝘀 𝗽𝗼𝘂𝗿 𝗺𝗶𝗲𝘂𝘅 𝘀'𝗲𝘅𝗽𝗿𝗶𝗺𝗲𝗿 𝗲𝗻 𝗳𝗿𝗮𝗻𝗰̧𝗮𝗶𝘀 - 𝗝𝗼𝘂𝗿 𝟲𝟭.
+𝐿𝑎 𝑔𝑟𝑎𝑚𝑚𝑎𝑖𝑟𝑒 𝑑𝑢 𝑗𝑜𝑢𝑟 : 𝐿𝑒 𝑛𝑜𝑚 𝑜𝑢 𝑔𝑟𝑜𝘂𝗽𝗲 𝑛𝑜𝑚𝑖𝑛𝑎𝑙 (2/3)
+
+Hier, nous avons découvert le nom noyau. Aujourd'hui, voyons comment enrichir un groupe nominal grâce aux 𝗲𝘅𝗽𝗮𝗻𝘀𝗶𝗼𝗻𝘀 𝗱𝘂 𝗻𝗼𝗺 !
+
+🔹 𝗤𝘂'𝗲𝘀𝘁-𝗰𝗲 𝗾𝘂'𝘂𝗻𝗲 𝗲𝘅𝗽𝗮𝗻𝘀𝗶𝗼𝗻 𝗱𝘂 𝗻𝗼𝗺 ?
+C'est un mot ou un groupe de mots qui apporte des précisions sur le nom noyau (sa couleur, sa taille, son origine, son possesseur...). On peut la supprimer sans que la phrase perde son sens grammatical.
+
+🔹 𝗟𝗲𝘀 𝟯 𝗽𝗿𝗶𝗻𝗰𝗶𝗽𝗮𝗹𝗲𝘀 𝗲𝘅𝗽𝗮𝗻𝘀𝗶𝗼𝗻𝘀 𝗱𝘂 𝗻𝗼𝗺 :
+1️⃣ 𝗟'𝗮𝗱𝗷𝗲𝗰𝘁𝗶𝗳 𝗾𝘂𝗮𝗹𝗶𝗳𝗶𝗰𝗮𝘁𝗶𝗳 : placé juste avant ou après le nom (Ex : Un 𝗴𝗿𝗮𝗻𝗱 cahier 𝗻𝗲𝘂𝗳).
+2️⃣ 𝗟𝗲 𝗰𝗼𝗺𝗽𝗹𝗲́𝗺𝗲𝗻𝘁 𝗱𝘂 𝗻𝗼𝗺 : introduit par une préposition comme 𝑑𝑒, 𝑎̀, 𝑒𝑛, 𝑠𝑎𝑛𝑠... (Ex : Le sac 𝗱𝗲 𝗹'𝗲́𝗹𝗲̀𝘃𝗲, une table 𝗲𝗻 𝗯𝗼𝗶𝘀).
+3️⃣ 𝗟𝗮 𝗽𝗿𝗼𝗽𝗼𝘀𝗶𝘁𝗶𝗼𝗻 𝘀𝘂𝗯𝗼𝗿𝗱𝗼𝗻𝗻𝗲́𝗲 𝗿𝗲𝗹𝗮𝘁𝗶𝘃𝗲 : introduite par un pronom relatif comme 𝑞𝑢𝑖, 𝑞𝑢𝑒, 𝑜𝑢̀, 𝑑𝑜𝑛𝑡... (Ex : L'élève 𝗾𝘂𝗶 𝗿𝗲́𝘃𝗶𝘀𝗲 𝗰𝗵𝗮𝗾𝘂𝗲 𝘀𝗼𝗶𝗿).
+
+🔹 𝗟𝗮 𝗽𝗲𝘁𝗶𝘁𝗲 𝗮𝘀𝘁𝘂𝗰𝗲 :
+Dans un groupe nominal, le déterminant et l'adjectif s'accordent toujours en genre et en nombre avec le 𝗻𝗼𝗺 𝗻𝗼𝘆𝗮𝘂 ! (Ex : Des mangues mûres et sucrées).
+
+🔸 𝗟'𝗲𝘅𝗲𝗿𝗰𝗶𝗰𝗲 𝗱𝘂 𝗷𝗼𝘂𝗿 :
+Identifiez l'expansion du nom dans le groupe nominal suivant et donnez sa nature :
+<< Le professeur de mathématiques >>
+
+J'attends vos réponses en commentaire ! Et n'oubliez pas de 𝒍𝒊𝒌𝒆𝒓 la publication si ça vous a aidé !
+Abonne-toi à École en ligne C.I pour apprendre chaque jour !
+#EcoleEnLigneCI #366JoursDeFrancais #GrammaireFrancaise #ApprendreLeFrancais #CoteDIvoire</textarea>
 
         <div class="row">
           <div>
             <label>Mode d'envoi</label>
             <select id="publishMode" onchange="toggleScheduleInput()">
+              <option value="schedule" selected>Programmer pour 10h20 (Cron automatique)</option>
               <option value="now">Publier immédiatement sur Facebook</option>
-              <option value="schedule">Programmer pour plus tard (Cron 1 min)</option>
             </select>
           </div>
-          <div id="scheduleBox" style="display:none;">
-            <label>Date et heure de publication</label>
+          <div id="scheduleBox">
+            <label>Date et heure (10h20 par défaut)</label>
             <input type="datetime-local" id="scheduleTime" />
           </div>
         </div>
 
+        <input type="hidden" id="postCategory" value="francais_366" />
+
         <div style="display:flex; flex-wrap:wrap; gap:10px;">
-          <button class="btn btn-green" onclick="publishCard()">Publier la carte sur Facebook</button>
-          <button class="btn btn-outline" onclick="downloadPng()">Télécharger PNG (1080×1080)</button>
+          <button class="btn btn-primary" onclick="publishCard()">Programmer / Publier sur École en ligne C.I.</button>
+          <button class="btn btn-outline" onclick="downloadPng()">Télécharger l'image (1280×720)</button>
         </div>
         <div id="publishStatus" class="status-msg"></div>
       </div>
 
       <div class="card">
-        <h2>Aperçu haute définition (1080×1080)</h2>
+        <h2>Aperçu officiel (1280×720 — Charte ELCI)</h2>
         <div class="canvas-wrap">
-          <canvas id="elciCanvas" width="1080" height="1080"></canvas>
-          <span class="badge-info">PNG natif HTML5 Canvas — Aucune métadonnée « Contenu IA »</span>
+          <canvas id="elciCanvas" width="1280" height="720"></canvas>
+          <span class="badge-info">PNG natif HTML5 Canvas — Aucune mention « Contenu IA »</span>
         </div>
       </div>
     </div>
@@ -216,8 +241,8 @@ Défi en commentaire : écrivez une phrase correcte avec « censé » ou « sens
       <div class="card">
         <h2>Diagnostic & Réécriture à fort taux de commentaires</h2>
         <label>Colle ici un ancien post qui a fait peu de réactions</label>
-        <textarea id="weakPostInput" placeholder="Colle le texte de ton ancien post ici..."></textarea>
-        <button class="btn btn-primary" onclick="rewriteHighEngagement()">Générer une version à fort engagement</button>
+        <textarea id="weakPostInput" style="min-height:130px;" placeholder="Colle le texte de ton ancien post ici..."></textarea>
+        <button class="btn btn-primary" onclick="rewriteHighEngagement()">Gérer une version à fort engagement</button>
         <div id="rewriteResult" style="margin-top:16px;"></div>
       </div>
     </div>
@@ -243,13 +268,64 @@ Défi en commentaire : écrivez une phrase correcte avec « censé » ou « sens
 </div>
 
 <script>
-  const PALETTES = [
-    { bg1: "#0f172a", bg2: "#1e3a8a", accent: "#f59e0b", pill: "#fef3c7", pillText: "#92400e" },
-    { bg1: "#064e3b", bg2: "#047857", accent: "#fbbf24", pill: "#d1fae5", pillText: "#065f46" },
-    { bg1: "#4c0519", bg2: "#881337", accent: "#facc15", pill: "#ffe4e6", pillText: "#881337" },
-    { bg1: "#1e1b4b", bg2: "#3730a3", accent: "#fb923c", pill: "#e0e7ff", pillText: "#312e81" },
-    { bg1: "#18181b", bg2: "#27272a", accent: "#f59e0b", pill: "#fef08a", pillText: "#713f12" }
-  ];
+  const PRESETS = {
+    61: {
+      style: "lesson",
+      sub: "La grammaire du jour :",
+      title: "Le nom ou groupe nominal",
+      pill: "2/3",
+      caption: `𝟯𝟲𝟲 𝗷𝗼𝘂𝗿𝘀 𝗽𝗼𝘂𝗿 𝗺𝗶𝗲𝘂𝘅 𝘀'𝗲𝘅𝗽𝗿𝗶𝗺𝗲𝗿 𝗲𝗻 𝗳𝗿𝗮𝗻𝗰̧𝗮𝗶𝘀 - 𝗝𝗼𝘂𝗿 𝟲𝟭.\n𝐿𝑎 𝑔𝑟𝑎𝑚𝑚𝑎𝑖𝑟𝑒 𝑑𝑢 𝑗𝑜𝑢𝑟 : 𝐿𝑒 𝑛𝑜𝑚 𝑜𝑢 𝑔𝑟𝑜𝑢𝑝𝗲 𝑛𝑜𝑚𝑖𝑛𝑎𝑙 (2/3)\n\nHier, nous avons découvert le nom noyau. Aujourd'hui, voyons comment enrichir un groupe nominal grâce aux 𝗲𝘅𝗽𝗮𝗻𝘀𝗶𝗼𝗻𝘀 𝗱𝘂 𝗻𝗼𝗺 !\n\n🔹 𝗤𝘂'𝗲𝘀𝘁-𝗰𝗲 𝗾𝘂'𝘂𝗻𝗲 𝗲𝘅𝗽𝗮𝗻𝘀𝗶𝗼𝗻 𝗱𝘂 𝗻𝗼𝗺 ?\nC'est un mot ou un groupe de mots qui apporte des précisions sur le nom noyau (sa couleur, sa taille, son origine, son possesseur...). On peut la supprimer sans que la phrase perde son sens grammatical.\n\n🔹 𝗟𝗲𝘀 𝟯 𝗽𝗿𝗶𝗻𝗰𝗶𝗽𝗮𝗹𝗲𝘀 𝗲𝘅𝗽𝗮𝗻𝘀𝗶𝗼𝗻𝘀 𝗱𝘂 𝗻𝗼𝗺 :\n1️⃣ 𝗟'𝗮𝗱𝗷𝗲𝗰𝘁𝗶𝗳 𝗾𝘂𝗮𝗹𝗶𝗳𝗶𝗰𝗮𝘁𝗶𝗳 : placé juste avant ou après le nom (Ex : Un 𝗴𝗿𝗮𝗻𝗱 cahier 𝗻𝗲𝘂𝗳).\n2️⃣ 𝗟𝗲 𝗰𝗼𝗺𝗽𝗹𝗲́𝗺𝗲𝗻𝘁 𝗱𝘂 𝗻𝗼𝗺 : introduit par une préposition comme 𝑑𝑒, 𝑎̀, 𝑒𝑛, 𝑠𝑎𝑛𝑠... (Ex : Le sac 𝗱𝗲 𝗹'𝗲́𝗹𝗲̀𝘃𝗲, une table 𝗲𝗻 𝗯𝗼𝗶𝘀).\n3️⃣ 𝗟𝗮 𝗽𝗿𝗼𝗽𝗼𝘀𝗶𝘁𝗶𝗼𝗻 𝘀𝘂𝗯𝗼𝗿𝗱𝗼𝗻𝗻𝗲́𝗲 𝗿𝗲𝗹𝗮𝘁𝗶𝘃𝗲 : introduite par un pronom relatif comme 𝑞𝑢𝑖, 𝑞𝑢𝑒, 𝑜𝑢̀, 𝑑𝑜𝑛𝑡... (Ex : L'élève 𝗾𝘂𝗶 𝗿𝗲́𝘃𝗶𝘀𝗲 𝗰𝗵𝗮𝗾𝘂𝗲 𝘀𝗼𝗶𝗿).\n\n🔹 𝗟𝗮 𝗽𝗲𝘁𝗶𝘁𝗲 𝗮𝘀𝘁𝘂𝗰𝗲 :\nDans un groupe nominal, le déterminant et l'adjectif s'accordent toujours en genre et en nombre avec le 𝗻𝗼𝗺 𝗻𝗼𝘆𝗮𝘂 ! (Ex : Des mangues mûres et sucrées).\n\n🔸 𝗟'𝗲𝘅𝗲𝗿𝗰𝗶𝗰𝗲 𝗱𝘂 𝗷𝗼𝘂𝗿 :\nIdentifiez l'expansion du nom dans le groupe nominal suivant et donnez sa nature :\n<< Le professeur de mathématiques >>\n\nJ'attends vos réponses en commentaire ! Et n'oubliez pas de 𝒍𝒊𝒌𝒆𝒓 la publication si ça vous a aidé !\nAbonne-toi à École en ligne C.I pour apprendre chaque jour !\n#EcoleEnLigneCI #366JoursDeFrancais #GrammaireFrancaise #ApprendreLeFrancais #CoteDIvoire`
+    },
+    62: {
+      style: "lesson",
+      sub: "La grammaire du jour :",
+      title: "Les fonctions du groupe nominal",
+      pill: "3/3",
+      caption: `𝟯𝟲𝟲 𝗷𝗼𝘂𝗿𝘀 𝗽𝗼𝘂𝗿 𝗺𝗶𝗲𝘂𝘅 𝘀'𝗲𝘅𝗽𝗿𝗶𝗺𝗲𝗿 𝗲𝗻 𝗳𝗿𝗮𝗻𝗰̧𝗮𝗶𝘀 - 𝗝𝗼𝘂𝗿 𝟲𝟮.\n𝐿𝑎 𝑔𝑟𝑎𝑚𝑚𝑎𝑖𝑟𝑒 𝑑𝑢 𝑗𝑜𝑢𝑟 : 𝐿𝑒 𝑛𝑜𝑚 𝑜𝑢 𝑔𝑟𝑜𝑢𝑝𝗲 𝑛𝑜𝑚𝑖𝑛𝑎𝑙 (3/3)\n\nPour clore notre série sur le groupe nominal, voyons quels rôles (fonctions) il peut jouer dans une phrase !\n\n🔹 𝗟𝗲𝘀 𝗽𝗿𝗶𝗻𝗰𝗶𝗽𝗮𝗹𝗲𝘀 𝗳𝗼𝗻𝗰𝘁𝗶𝗼𝗻𝘀 𝗱𝘂 𝗚𝗡 :\n1️⃣ 𝗦𝘂𝗷𝗲𝘁 𝗱𝘂 𝘃𝗲𝗿𝗯𝗲 : il fait l'action (Ex : 𝗟𝗲𝘀 𝗰𝗮𝗻𝗱𝗶𝗱𝗮𝘁𝘀 𝗮𝘂 𝗕𝗮𝗰 préparent leurs examens).\n2️⃣ 𝗖𝗼𝗺𝗽𝗹𝗲́𝗺𝗲𝗻𝘁 𝗱'𝗼𝗯𝗷𝗲𝘁 (𝗖𝗢𝗗 / 𝗖𝗢𝗜) : il complète le verbe (Ex : Fatou révise 𝘀𝗮 𝗹𝗲𝗰̧𝗼𝗻 𝗱𝗲 𝗳𝗿𝗮𝗻𝗰̧𝗮𝗶𝘀).\n3️⃣ 𝗖𝗼𝗺𝗽𝗹𝗲́𝗺𝗲𝗻𝘁 𝗰𝗶𝗿𝗰𝗼𝗻𝘀𝘁𝗮𝗻𝗰𝗶𝗲𝗹 : il indique le lieu, le temps ou la manière (Ex : Nous irons à Yamoussoukro 𝗹𝗮 𝘀𝗲𝗺𝗮𝗶𝗻𝗲 𝗽𝗿𝗼𝗰𝗵𝗮𝗶𝗻𝗲).\n4️⃣ 𝗔𝘁𝘁𝗿𝗶𝗯𝘂𝘁 𝗱𝘂 𝘀𝘂𝗷𝗲𝘁 : après un verbe d'état comme être, devenir... (Ex : Aya est devenue 𝘂𝗻𝗲 𝗲𝘅𝗰𝗲𝗹𝗹𝗲𝗻𝘁𝗲 𝗺𝗮𝘁𝗵𝗲́𝗺𝗮𝘁𝗶𝗰𝗶𝗲𝗻𝗻𝗲).\n\n🔹 𝗟𝗮 𝗽𝗲𝘁𝗶𝘁𝗲 𝗮𝘀𝘁𝘂𝗰𝗲 :\nLa nature d'un groupe nominal ne change jamais (c'est toujours un GN), mais sa 𝗳𝗼𝗻𝗰𝘁𝗶𝗼𝗻 change selon sa place et son rôle dans la phrase !\n\n🔸 𝗟'𝗲𝘅𝗲𝗿𝗰𝗶𝗰𝗲 𝗱𝘂 𝗷𝗼𝘂𝗿 :\nQuelle est la fonction du groupe nominal souligné (en majuscules) dans cette phrase ?\n<< Chaque matin, LES ÉLÈVES DE TERMINALE arrivent à l'heure. >>\n\nJ'attends vos réponses en commentaire ! Et n'oubliez pas de 𝒍𝒊𝒌𝒆𝒓 la publication si ça vous a aidé !\nAbonne-toi à École en ligne C.I pour apprendre chaque jour !\n#EcoleEnLigneCI #366JoursDeFrancais #GrammaireFrancaise #BEPC #BAC #CoteDIvoire`
+    },
+    63: {
+      style: "lesson",
+      sub: "La ponctuation du jour :",
+      title: "Quand utiliser les deux points (:) ?",
+      pill: "",
+      caption: `𝟯𝟲𝟲 𝗷𝗼𝘂𝗿𝘀 𝗽𝗼𝘂𝗿 𝗺𝗶𝗲𝘂𝘅 𝘀'𝗲𝘅𝗽𝗿𝗶𝗺𝗲𝗿 𝗲𝗻 𝗳𝗿𝗮𝗻𝗰̧𝗮𝗶𝘀 - 𝗝𝗼𝘂𝗿 𝟲𝟯.\n𝐿𝑎 𝑝𝑜𝑛𝑐𝑡𝑢𝑎𝑡𝑖𝑜𝑛 𝑑𝑢 𝑗𝑜𝑢𝑟 : 𝐿𝑒𝑠 𝑑𝑒𝑢𝑥 𝑝𝑜𝑖𝑛𝑡𝑠 (:)\n\nSouvent oubliés ou mal placés dans les rédactions, les 𝗱𝗲𝘂𝘅 𝗽𝗼𝗶𝑛𝘁𝘀 (:) sont pourtant très utiles pour structurer clairement vos idées !\n\n🔹 𝗟𝗲𝘀 𝟯 𝘂𝘀𝗮𝗴𝗲𝘀 𝗱𝗲𝘀 𝗱𝗲𝘂𝘅 𝗽𝗼𝗶𝗻𝘁𝘀 :\n1️⃣ 𝗜𝗻𝘁𝗿𝗼𝗱𝘂𝗶𝗿𝗲 𝘂𝗻𝗲 𝗲́𝗻𝘂𝗺𝗲́𝗿𝗮𝘁𝗶𝗼𝗻 (une liste) :\nEx : Dans mon sac, j'ai rangé trois affaires : un cahier, un stylo et ma calculatrice.\n2️⃣ 𝗜𝗻𝘁𝗿𝗼𝗱𝘂𝗶𝗿𝗲 𝘂𝗻𝗲 𝗰𝗶𝘁𝗮𝘁𝗶𝗼𝗻 𝗼𝘂 𝗱𝗲𝘀 𝗽𝗮𝗿𝗼𝗹𝗲𝘀 𝗿𝗮𝗽𝗽𝗼𝗿𝘁𝗲́𝗲𝘀 :\nEx : Le professeur a déclaré : << La réussite appartient à ceux qui travaillent régulièrement. >>\n3️⃣ 𝗔𝗻𝗻𝗼𝗻𝗰𝗲𝗿 𝘂𝗻𝗲 𝗲𝘅𝗽𝗹𝗶𝗰𝗮𝘁𝗶𝗼𝗻, 𝘂𝗻𝗲 𝗰𝗮𝘂𝘀𝗲 𝗼𝘂 𝘂𝗻𝗲 𝗰𝗼𝗻𝘀𝗲́𝗾𝘂𝗲𝗻𝗰𝗲 :\nEx : Il n'a pas pu venir : son bus est tombé en panne.\n\n🔹 𝗟𝗮 𝗽𝗲𝘁𝗶𝘁𝗲 𝗮𝘀𝘁𝘂𝗰𝗲 :\nEn typographie française, on met toujours 𝘂𝗻𝗲 𝗲𝘀𝗽𝗮𝗰𝗲 𝗮𝘃𝗮𝗻𝘁 𝗲𝘁 𝘂𝗻𝗲 𝗲𝘀𝗽𝗮𝗰𝗲 𝗮𝗽𝗿𝗲̀𝘀 les deux points (:) ! Et on ne met jamais deux fois les deux points dans la même phrase.\n\n🔸 𝗟'𝗲𝘅𝗲𝗿𝗰𝗶𝗰𝗲 𝗱𝘂 𝗷𝗼𝘂𝗿 :\nDans la phrase suivante, à quoi servent les deux points (énumération, citation ou explication) ?\n<< Koffi sourit de joie : il vient d'être admis à son examen ! >>\n\nJ'attends vos réponses en commentaire ! Et n'oubliez pas de 𝒍𝒊𝒌𝒆𝒓 la publication si ça vous a aidé !\nAbonne-toi à École en ligne C.I pour apprendre chaque jour !\n#EcoleEnLigneCI #366JoursDeFrancais #Ponctuation #Orthographe #Redaction #CoteDIvoire`
+    },
+    64: {
+      style: "compare",
+      word1: "PARTICIPE PASSÉ (-é)",
+      word2: "INFINITIF (-er) ?",
+      caption: `𝟯𝟲𝟲 𝗷𝗼𝘂𝗿𝘀 𝗽𝗼𝘂𝗿 𝗺𝗶𝗲𝘂𝘅 𝘀'𝗲𝘅𝗽𝗿𝗶𝗺𝗲𝗿 𝗲𝗻 𝗳𝗿𝗮𝗻𝗰̧𝗮𝗶𝘀 - 𝗝𝗼𝘂𝗿 𝟲𝟰.\n𝑁𝑒 𝑐𝑜𝑛𝑓𝑜𝑛𝑑𝑒𝑧 𝑝𝑎𝑠... -𝐸́ 𝑒𝑡 -𝐸𝑅 𝑎̀ 𝑙𝑎 𝑓𝑖𝑛 𝑑'𝑢𝑛 𝑣𝑒𝑟𝗯𝗲 !\n\nC'est l'une des fautes les plus fréquentes dans les copies d'examen, car les deux se prononcent exactement pareil ! Voici la méthode infaillible pour ne plus jamais vous tromper.\n\n1️⃣ 𝗟𝗮 𝘁𝗲𝗿𝗺𝗶𝗻𝗮𝗶𝘀𝗼𝗻 -𝗲𝗿 (𝗜𝗻𝗳𝗶𝗻𝗶𝘁𝗶𝗳)\nOn écrit 𝗳𝗶𝗻𝗶𝗿 / 𝗽𝗿𝗲𝗻𝗱𝗿𝗲 / 𝘃𝗲𝗻𝗱𝗿𝗲 à la place du verbe. Si la phrase reste correcte, le verbe est à l'infinitif et prend 𝗶𝗻𝘃𝗮𝗿𝗶𝗮𝗯𝗹𝗲𝗺𝗲𝗻𝘁 -𝗲𝗿 !\nEx : Il faut 𝘁𝗿𝗮𝘃𝗮𝗶𝗹𝗹𝗲𝗿 (= il faut 𝗳𝗶𝗻𝗶𝗿) pour réussir.\n\n2️⃣ 𝗟𝗮 𝘁𝗲𝗿𝗺𝗶𝗻𝗮𝗶𝘀𝗼𝗻 -𝗲́, -𝗲́𝗲, -𝗲́𝘀, -𝗲́𝗲𝘀 (𝗣𝗮𝗿𝘁𝗶𝗰𝗶𝗽𝗲 𝗽𝗮𝘀𝘀𝗲́)\nSi on peut remplacer le verbe par 𝗳𝗶𝗻𝗶 / 𝗽𝗿𝗶𝘀 / 𝘃𝗲𝗻𝗱𝘂, alors c'est un participe passé et il se termine par -𝗲́ (et s'accorde si nécessaire) !\nEx : Les élèves ont 𝘁𝗿𝗮𝘃𝗮𝗶𝗹𝗹𝗲́ (= ont 𝗳𝗶𝗻𝗶) toute la matinée.\n\n🔹 𝗟𝗮 𝗽𝗲𝘁𝗶𝘁𝗲 𝗮𝘀𝘁𝘂𝗰𝗲 :\nAprès une préposition (𝑎̀, 𝑑𝑒, 𝑝𝑜𝑢𝑟, 𝑠𝑎𝑛𝑠...) ou un verbe conjugué (𝑖𝑙 𝑣𝑒𝑢𝑡, 𝑛𝑜𝑢𝑠 𝑎𝑙𝑙𝑜𝑛𝑠...), le verbe du 1er groupe est toujours à l'infinitif (-𝗲𝗿) !\n\n🔸 𝗟'𝗲𝘅𝗲𝗿𝗰𝗶𝗰𝗲 𝗱𝘂 𝗷𝗼𝘂𝗿 :\nComplétez avec -𝗲́ ou -𝗲𝗿 :\n<< Après avoir révis___ ses cours, Mariam va prépar___ son sac pour demain. >>\n\nJ'attends vos réponses en commentaire ! Et n'oubliez pas de 𝒍𝒊𝒌𝒆𝒓 la publication si ça vous a aidé !\nAbonne-toi à École en ligne C.I pour apprendre chaque jour !\n#EcoleEnLigneCI #366JoursDeFrancais #Orthographe #PiegesDuFrancais #BEPC #BAC`
+    }
+  };
+
+  function setDefaultSchedule1020() {
+    const now = new Date();
+    const target = new Date(now);
+    if (now.getHours() > 10 || (now.getHours() === 10 && now.getMinutes() >= 20)) {
+      target.setDate(target.getDate() + 1);
+    }
+    const yyyy = target.getFullYear();
+    const mm = String(target.getMonth() + 1).padStart(2, "0");
+    const dd = String(target.getDate()).padStart(2, "0");
+    document.getElementById("scheduleTime").value = `${yyyy}-${mm}-${dd}T10:20`;
+  }
+
+  function loadPreset(day) {
+    const p = PRESETS[day];
+    if (!p) return;
+    document.getElementById("dayNum").value = day;
+    document.getElementById("boardStyle").value = p.style;
+    if (p.style === "lesson") {
+      document.getElementById("subTitleOrange").value = p.sub;
+      document.getElementById("mainBoardTitle").value = p.title;
+      document.getElementById("greenPill").value = p.pill;
+    } else if (p.style === "compare") {
+      document.getElementById("word1").value = p.word1;
+      document.getElementById("word2").value = p.word2;
+    }
+    document.getElementById("postCaption").value = p.caption;
+    renderBoard();
+  }
 
   function switchTab(name) {
     document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
@@ -305,136 +381,182 @@ Défi en commentaire : écrivez une phrase correcte avec « censé » ou « sens
     ctx.closePath();
   }
 
-  function renderCard() {
+  function drawChalkText(ctx, text, x, y, font, fill, stroke, lineWidth = 2.5) {
+    ctx.font = font;
+    ctx.textAlign = "center";
+    if (stroke) {
+      ctx.lineWidth = lineWidth;
+      ctx.strokeStyle = stroke;
+      ctx.strokeText(text, x, y);
+    }
+    ctx.fillStyle = fill;
+    ctx.fillText(text, x, y);
+  }
+
+  function renderBoard() {
+    const style = document.getElementById("boardStyle").value;
+    document.getElementById("lessonFields").style.display = style === "lesson" ? "block" : "none";
+    document.getElementById("compareFields").style.display = style === "compare" ? "block" : "none";
+
     const canvas = document.getElementById("elciCanvas");
     const ctx = canvas.getContext("2d");
-    const dayNum = parseInt(document.getElementById("dayNum").value || "1", 10);
-    const themeTag = document.getElementById("themeTag").value.toUpperCase();
-    const title = document.getElementById("lessonTitle").value;
-    const dontSay = document.getElementById("dontSay").value;
-    const doSay = document.getElementById("doSay").value;
-    const tip = document.getElementById("tipText").value;
-    const palChoice = document.getElementById("paletteSelect").value;
-    const pal = palChoice === "auto" ? PALETTES[(dayNum - 1) % PALETTES.length] : PALETTES[parseInt(palChoice, 10)];
+    const W = 1280, H = 720;
 
-    // Fond dégradé académique
-    const grad = ctx.createLinearGradient(0, 0, 1080, 1080);
-    grad.addColorStop(0, pal.bg1);
-    grad.addColorStop(1, pal.bg2);
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, 1080, 1080);
-
-    // Motifs géométriques discrets
-    ctx.fillStyle = "rgba(255,255,255,0.03)";
-    ctx.beginPath();
-    ctx.arc(980, 120, 260, 0, Math.PI * 2);
-    ctx.fill();
-
-    // En-tête : Série + Logo circulaire jaune-orange École en Ligne C.I.
-    ctx.fillStyle = pal.accent;
-    ctx.font = "bold 26px 'Segoe UI', sans-serif";
-    ctx.fillText("366 JOURS POUR MIEUX S'EXPRIMER EN FRANÇAIS", 65, 92);
-
-    // Badge Jour X / 366
-    roundRect(ctx, 65, 118, 230, 52, 26);
-    ctx.fillStyle = pal.pill;
-    ctx.fill();
-    ctx.fillStyle = pal.pillText;
-    ctx.font = "800 26px 'Segoe UI', sans-serif";
-    ctx.fillText(`JOUR ${dayNum} / 366`, 95, 153);
-
-    // Pilule Thème
-    roundRect(ctx, 315, 118, 430, 52, 26);
-    ctx.fillStyle = "rgba(255,255,255,0.12)";
-    ctx.fill();
+    // 1. Fond blanc pur
     ctx.fillStyle = "#ffffff";
-    ctx.font = "700 22px 'Segoe UI', sans-serif";
-    ctx.fillText(themeTag.slice(0, 28), 342, 152);
+    ctx.fillRect(0, 0, W, H);
 
-    // Logo circulaire jaune-orange en haut à droite
-    const logoGrad = ctx.createLinearGradient(880, 60, 1010, 190);
-    logoGrad.addColorStop(0, "#facc15");
-    logoGrad.addColorStop(1, "#ea580c");
+    // 2. Courbe verte en bas à gauche (charte ELCI)
+    ctx.fillStyle = "#007a2e";
     ctx.beginPath();
-    ctx.arc(945, 125, 66, 0, Math.PI * 2);
-    ctx.fillStyle = logoGrad;
+    ctx.moveTo(0, H - 185);
+    ctx.bezierCurveTo(60, H - 140, 120, H - 55, 265, H);
+    ctx.lineTo(0, H);
+    ctx.closePath();
     ctx.fill();
-    ctx.lineWidth = 5;
-    ctx.strokeStyle = "#ffffff";
-    ctx.stroke();
 
-    ctx.fillStyle = "#0f172a";
+    // 3. Courbe orange en haut à droite + Badge ÉCOLE EN LIGNE CI
+    ctx.fillStyle = "#d9530f";
+    ctx.beginPath();
+    ctx.moveTo(W - 255, 0);
+    ctx.bezierCurveTo(W - 245, 75, W - 120, 75, W, 145);
+    ctx.lineTo(W, 0);
+    ctx.closePath();
+    ctx.fill();
+
+    // Texte badge ÉCOLE EN LIGNE CI
+    ctx.save();
     ctx.textAlign = "center";
-    ctx.font = "900 28px 'Segoe UI', sans-serif";
-    ctx.fillText("ELCI", 945, 122);
-    ctx.font = "700 13px 'Segoe UI', sans-serif";
-    ctx.fillText("ÉCOLE EN LIGNE", 945, 144);
+    ctx.font = "900 22px 'Arial Black', Impact, sans-serif";
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = "#14532d";
+    ctx.strokeText("ÉCOLE EN", W - 112, 34);
+    ctx.fillStyle = "#4ade80";
+    ctx.fillText("ÉCOLE EN", W - 112, 34);
+    ctx.strokeText("LIGNE CI", W - 112, 58);
+    ctx.fillText("LIGNE CI", W - 112, 58);
+    ctx.restore();
+
+    // 4. Grand tableau noir avec bordure orange épaisse
+    const bx = 76, by = 92, bw = W - 152, bh = 524;
+    roundRect(ctx, bx, by, bw, bh, 30);
+    ctx.fillStyle = "#d9530f";
+    ctx.fill();
+
+    roundRect(ctx, bx + 20, by + 20, bw - 40, bh - 40, 16);
+    ctx.fillStyle = "#000000";
+    ctx.fill();
+
+    const cx = W / 2;
+
+    // 5. Contenu typographique intérieur selon le modèle choisi
+    if (style === "lesson") {
+      const sub = document.getElementById("subTitleOrange").value.trim();
+      const title = document.getElementById("mainBoardTitle").value.trim();
+      const pill = document.getElementById("greenPill").value.trim();
+
+      // Sous-titre orange souligné
+      if (sub) {
+        ctx.font = "bold 52px Georgia, 'Times New Roman', serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#d9530f";
+        ctx.fillText(sub, cx, by + 115);
+        const subW = ctx.measureText(sub).width;
+        ctx.fillRect(cx - subW / 2, by + 125, subW, 4);
+      }
+
+      // Titre principal blanc effet craie/double trait
+      ctx.font = "bold 66px Georgia, 'Times New Roman', serif";
+      const lines = wrapLines(ctx, title, bw - 140).slice(0, 2);
+      const startY = pill ? by + 225 : by + 255;
+      lines.forEach((line, i) => {
+        drawChalkText(ctx, line, cx, startY + i * 86, "bold 66px Georgia, 'Times New Roman', serif", "#000000", "#ffffff", 3.5);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 66px Georgia, 'Times New Roman', serif";
+        ctx.fillText(line, cx, startY + i * 86);
+      });
+
+      // Pastille circulaire verte (ex. 2/3)
+      if (pill) {
+        const py = by + bh - 82;
+        ctx.beginPath();
+        ctx.arc(cx, py, 46, 0, Math.PI * 2);
+        ctx.fillStyle = "#007a2e";
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#ffffff";
+        ctx.stroke();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 30px Georgia, serif";
+        ctx.textAlign = "center";
+        ctx.fillText(pill, cx, py + 10);
+      }
+    } else if (style === "compare") {
+      const w1 = document.getElementById("word1").value.trim();
+      const w2 = document.getElementById("word2").value.trim();
+
+      drawChalkText(ctx, w1, cx, by + 165, "bold 72px Georgia, 'Times New Roman', serif", "#ffffff", "#ffffff", 1.5);
+      drawChalkText(ctx, "ou", cx, by + 275, "bold 62px Georgia, 'Times New Roman', serif", "#dc2626", null);
+      drawChalkText(ctx, w2, cx, by + 395, "bold 72px Georgia, 'Times New Roman', serif", "#ffffff", "#ffffff", 1.5);
+    } else {
+      const dayNum = document.getElementById("dayNum").value || "61";
+      drawChalkText(ctx, "RÉVISIONS", cx, by + 215, "bold 88px Georgia, 'Times New Roman', serif", "#ffffff", "#ffffff", 2);
+      drawChalkText(ctx, `Jour ${dayNum}`, cx, by + 345, "bold 82px Georgia, 'Times New Roman', serif", "#ffffff", "#ffffff", 2);
+    }
+
+    // 6. Barre de pied de page officielle ELCI
+    const fy = H - 36;
     ctx.textAlign = "left";
+    ctx.font = "bold 19px 'Segoe UI', sans-serif";
 
-    // Titre principal de la leçon
+    // Gmail
+    ctx.fillStyle = "#ea4335";
+    ctx.fillText("M", 375, fy);
+    ctx.fillStyle = "#334155";
+    ctx.font = "600 18px 'Segoe UI', sans-serif";
+    ctx.fillText("ecolenligne@gmail.com", 402, fy);
+
+    // WhatsApp
+    ctx.beginPath();
+    ctx.arc(628, fy - 6, 13, 0, Math.PI * 2);
+    ctx.fillStyle = "#22c55e";
+    ctx.fill();
     ctx.fillStyle = "#ffffff";
-    ctx.font = "800 46px 'Segoe UI', sans-serif";
-    const titleLines = wrapLines(ctx, title, 950).slice(0, 2);
-    titleLines.forEach((line, idx) => {
-      ctx.fillText(line, 65, 255 + idx * 58);
-    });
+    ctx.font = "bold 14px 'Segoe UI', sans-serif";
+    ctx.fillText("W", 621, fy - 1);
+    ctx.fillStyle = "#334155";
+    ctx.font = "600 18px 'Segoe UI', sans-serif";
+    ctx.fillText("+225 05 46 73 45 73", 648, fy);
 
-    // Encadré ROUGE : Ne dites pas
-    roundRect(ctx, 65, 365, 950, 225, 24);
+    // Facebook
+    ctx.beginPath();
+    ctx.arc(855, fy - 6, 14, 0, Math.PI * 2);
+    ctx.fillStyle = "#1877f2";
+    ctx.fill();
     ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 19px 'Segoe UI', sans-serif";
+    ctx.fillText("f", 851, fy + 1);
+    ctx.fillStyle = "#334155";
+    ctx.font = "600 18px 'Segoe UI', sans-serif";
+    ctx.fillText("École en ligne CI", 876, fy);
+
+    // TikTok
+    ctx.beginPath();
+    ctx.arc(1055, fy - 6, 14, 0, Math.PI * 2);
+    ctx.fillStyle = "#000000";
     ctx.fill();
-    roundRect(ctx, 65, 365, 18, 225, 8);
-    ctx.fillStyle = "#dc2626";
-    ctx.fill();
-
-    ctx.fillStyle = "#dc2626";
-    ctx.font = "800 26px 'Segoe UI', sans-serif";
-    ctx.fillText("NE DITES PAS :", 110, 418);
-
-    ctx.fillStyle = "#1e293b";
-    ctx.font = "600 34px 'Segoe UI', sans-serif";
-    wrapLines(ctx, dontSay, 870).slice(0, 3).forEach((line, idx) => {
-      ctx.fillText(line, 110, 472 + idx * 46);
-    });
-
-    // Encadré VERT : Dites plutôt
-    roundRect(ctx, 65, 620, 950, 225, 24);
     ctx.fillStyle = "#ffffff";
-    ctx.fill();
-    roundRect(ctx, 65, 620, 18, 225, 8);
-    ctx.fillStyle = "#059669";
-    ctx.fill();
-
-    ctx.fillStyle = "#059669";
-    ctx.font = "800 26px 'Segoe UI', sans-serif";
-    ctx.fillText("DITES PLUTÔT :", 110, 673);
-
-    ctx.fillStyle = "#0f172a";
-    ctx.font = "700 34px 'Segoe UI', sans-serif";
-    wrapLines(ctx, doSay, 870).slice(0, 3).forEach((line, idx) => {
-      ctx.fillText(line, 110, 727 + idx * 46);
-    });
-
-    // Astuce mémo en bas
-    roundRect(ctx, 65, 878, 950, 92, 18);
-    ctx.fillStyle = "rgba(255,255,255,0.12)";
-    ctx.fill();
-    ctx.fillStyle = pal.accent;
-    ctx.font = "800 24px 'Segoe UI', sans-serif";
-    ctx.fillText("ASTUCE : " + tip.slice(0, 56), 95, 933);
-
-    // Pied de page
-    ctx.fillStyle = "rgba(255,255,255,0.75)";
-    ctx.font = "600 22px 'Segoe UI', sans-serif";
-    ctx.fillText("École en ligne C.I. — Réussir ensemble chaque jour", 65, 1028);
-    ctx.textAlign = "right";
-    ctx.fillText("Partagez pour aider un élève", 1015, 1028);
-    ctx.textAlign = "left";
+    ctx.font = "bold 16px 'Segoe UI', sans-serif";
+    ctx.fillText("♪", 1049, fy);
+    ctx.fillStyle = "#334155";
+    ctx.font = "600 18px 'Segoe UI', sans-serif";
+    ctx.fillText("École en ligne CI", 1076, fy);
   }
 
   function downloadPng() {
     const canvas = document.getElementById("elciCanvas");
-    const dayNum = document.getElementById("dayNum").value || "1";
+    const dayNum = document.getElementById("dayNum").value || "61";
     const link = document.createElement("a");
     link.download = `ELCI_366_Jour_${dayNum}.png`;
     link.href = canvas.toDataURL("image/png");
@@ -466,7 +588,7 @@ Défi en commentaire : écrivez une phrase correcte avec « censé » ou « sens
         const project = document.getElementById("cfgFbProject").value.trim();
         const apiKey = document.getElementById("cfgFbApiKey").value.trim();
         const dt = document.getElementById("scheduleTime").value;
-        if (!apiKey || !dt) throw new Error("Renseigne la Clé API Firebase (onglet 4) et la date de programmation.");
+        if (!apiKey || !dt) throw new Error("Renseigne la Clé API Firebase (onglet 4) et l'heure de programmation (10h20).");
         const scheduledAt = new Date(dt).getTime();
 
         const fsUrl = `https://firestore.googleapis.com/v1/projects/${project}/databases/(default)/documents/fb_scheduled_posts?key=${apiKey}`;
@@ -476,7 +598,7 @@ Défi en commentaire : écrivez une phrase correcte avec « censé » ou « sens
           body: JSON.stringify({
             fields: {
               type: { stringValue: "image" },
-              category: { stringValue: document.getElementById("postCategory").value },
+              category: { stringValue: "francais_366" },
               message: { stringValue: message },
               imageBase64: { stringValue: imageBase64 },
               scheduledAt: { integerValue: String(scheduledAt) },
@@ -486,7 +608,7 @@ Défi en commentaire : écrivez une phrase correcte avec « censé » ou « sens
         });
         if (!fsRes.ok) throw new Error("Erreur d'enregistrement Firestore.");
         st.className = "status-msg status-ok";
-        st.textContent = "Publication programmée ! Le robot Cloudflare la publiera automatiquement à l'heure prévue.";
+        st.textContent = `Publication programmée pour le ${new Date(dt).toLocaleString("fr-FR")} ! Le robot Cloudflare la publiera automatiquement à 10h20.`;
       }
     } catch (err) {
       st.className = "status-msg status-err";
@@ -554,13 +676,14 @@ Défi en commentaire : écrivez une phrase correcte avec « censé » ou « sens
     const improved = `90 % des élèves font encore cette erreur en devoir !\n\n${raw}\n\nTest rapide en commentaire : écris « A » si tu maîtrisais déjà cette règle ou « B » si tu viens de l'apprendre (je réponds à chacun en commentaire) !`;
     out.innerHTML = `
       <label>Version optimisée (accroche choc + appel à commentaire)</label>
-      <textarea readonly>${improved}</textarea>
+      <textarea readonly style="min-height:140px;">${improved}</textarea>
       <button class="btn btn-green" onclick="document.getElementById('postCaption').value = document.querySelector('#rewriteResult textarea').value; switchTab('studio');">Envoyer vers le Studio de publication</button>
     `;
   }
 
   loadConfig();
-  renderCard();
+  setDefaultSchedule1020();
+  renderBoard();
   updateChallenge(0, 0);
 </script>
 </body>
