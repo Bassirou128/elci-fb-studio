@@ -28,7 +28,7 @@ def load_font(size: int, bold: bool = True) -> ImageFont.FreeTypeFont:
 
 
 def get_today_entry(entries: list[dict]) -> dict:
-    today_mmdd = datetime.datetime.utcnow().strftime("%m-%d")
+    today_mmdd = datetime.datetime.now(datetime.timezone.utc).strftime("%m-%d")
     for entry in entries:
         if entry.get("date") == today_mmdd:
             return entry
@@ -114,9 +114,11 @@ def publish_to_facebook(image_path: Path, caption: str) -> dict:
                 "published": "true",
                 "access_token": FB_PAGE_TOKEN,
             },
-            files={"source": f},
+            files={"source": (image_path.name, f, "image/png")},
             timeout=60,
         )
+    if not response.ok:
+        print("Réponse exacte de Facebook :", response.status_code, response.text)
     response.raise_for_status()
     return response.json()
 
