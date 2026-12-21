@@ -1,0 +1,28 @@
+name: ELCI Daily 366 Post with Image
+
+on:
+  schedule:
+    - cron: "20 10 * * *"   # Tous les jours à 10h20 GMT (heure d'Abidjan)
+  workflow_dispatch:         # Permet de lancer un test manuel en 1 clic
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le dépôt (et template_elci.png)
+        uses: actions/checkout@v4
+
+      - name: Installer Python et les polices
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-dejavu-core
+          pip install requests pillow
+
+      - name: Générer l'image et publier sur Facebook
+        env:
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+          FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
+        run: python scripts/publish_elci.py
