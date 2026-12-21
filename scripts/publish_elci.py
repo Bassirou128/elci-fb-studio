@@ -81,25 +81,69 @@ def generate_image(entry: dict) -> Path:
     return OUTPUT_IMAGE
 
 
+def to_bold(text: str) -> str:
+    res = []
+    for ch in text:
+        if "A" <= ch <= "Z":
+            res.append(chr(ord(ch) - ord("A") + 0x1D5D4))
+        elif "a" <= ch <= "z":
+            res.append(chr(ord(ch) - ord("a") + 0x1D5EE))
+        elif "0" <= ch <= "9":
+            res.append(chr(ord(ch) - ord("0") + 0x1D7EC))
+        else:
+            res.append(ch)
+    return "".join(res)
+
+
+def to_italic(text: str) -> str:
+    res = []
+    for ch in text:
+        if "A" <= ch <= "Z":
+            res.append(chr(ord(ch) - ord("A") + 0x1D434))
+        elif "a" <= ch <= "z":
+            res.append("\U0001D455" if ch == "h" else chr(ord(ch) - ord("a") + 0x1D44E))
+        else:
+            res.append(ch)
+    return "".join(res)
+
+
 def build_caption(entry: dict) -> str:
+    jour = entry.get("jour", "")
+    categorie = entry.get("categorie", "La leçon du jour")
+    titre = entry.get("titre", "").strip()
+
     lignes = [
-        f"366 jours pour mieux s'exprimer en français — Jour {entry['jour']} ({entry.get('dateLabel', '')})",
-        f"{entry.get('categorie', 'Français')} : {entry.get('titre', '')}",
+        f"{to_bold('366 jours pour mieux s\'exprimer en français')} - {to_bold(f'Jour {jour}')}.",
+        f"{to_italic(categorie + ' :')} {to_italic(titre)}",
         "",
         entry.get("regle", ""),
         "",
     ]
-    for ex in entry.get("exemples", []):
-        lignes.append(f"• {ex.get('cas', '')} : {ex.get('texte', '')}")
+
+    exemples = entry.get("exemples", [])
+    if exemples:
+        lignes.append(f"🔹 {to_bold('À retenir :')}")
+        numeros = ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣"]
+        for i, ex in enumerate(exemples):
+            puce = numeros[i] if i < len(numeros) else "•"
+            lignes.append(f"{puce} {to_bold(ex.get('cas', ''))}")
+            lignes.append(ex.get("texte", ""))
+        lignes.append("")
+
     if entry.get("rappel"):
-        lignes.extend(["", f"Rappel : {entry['rappel']}"])
+        lignes.append(f"🔹 {to_bold('La petite astuce :')}")
+        lignes.append(entry["rappel"])
+        lignes.append("")
+
     if entry.get("miniQuiz"):
-        lignes.extend(["", f"Exercice du jour : {entry['miniQuiz']}"])
+        lignes.append(f"🔸 {to_bold('L\'exercice du jour :')}")
+        lignes.append(entry["miniQuiz"])
+        lignes.append("")
+
     lignes.extend([
-        "",
-        "J'attends vos réponses en commentaire !",
-        "Abonne-toi à École en ligne C.I. pour apprendre chaque jour.",
-        "#EcoleEnLigneCI #366JoursDeFrancais #Francais #CoteDIvoire",
+        f"J'attends vos réponses en commentaire ! Et n'oubliez pas de {to_italic('liker')} la publication si ça vous a aidé !",
+        "Abonne-toi à École en ligne C.I pour apprendre chaque jour !",
+        "#EcoleEnLigneCI #366JoursDeFrancais #GrammaireFrancaise #ApprendreLeFrancais #CoteDIvoire",
     ])
     return "\n".join(lignes)
 
