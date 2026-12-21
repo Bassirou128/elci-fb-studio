@@ -1,0 +1,23 @@
+[
+  {
+    "jour": 64,
+    "date": "03-04",
+    "dateLabel": "4 mars",
+    "categorie": "Orthographe",
+    "titre": "-É OU -ER ?",
+    "regle": "Remplacez le verbe par un verbe du 3e groupe comme vendre / vendu.",
+    "exemples": [
+      {
+        "cas": "-é (participe passé)",
+        "texte": "Remplaçable par « vendu » → Il a mangé (Il a vendu)."
+      },
+      {
+        "cas": "-er (infinitif)",
+        "texte": "Remplaçable par « vendre » → Il va manger (Il va vendre)."
+      }
+    ],
+    "rappel": "Pensez aussi à vérifier l’accord du participe passé.",
+    "miniQuiz": "Complétez en commentaire : « Elle est allée cherch___ son cahier. » (-é ou -er ?)",
+    "reponseQuiz": "La bonne réponse est -er (chercher), car on peut dire « Elle est allée vendre son cahier »."
+  }
+]
