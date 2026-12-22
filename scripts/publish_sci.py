@@ -136,6 +136,10 @@ def clean_latex_for_fb(text: str) -> str:
     for src, dst in replacements.items():
         text = text.replace(src, dst)
     text = text.replace("$", "").replace("{", "").replace("}", "")
+    # Force un retour à la ligne propre devant A), B), C) et les hashtags
+    text = re.sub(r"\s*([ABC]\))", r"\n\1", text)
+    text = re.sub(r"\s*(#\w+)", r"\n\n\1", text, count=1)
+    text = re.sub(r"\s*(Donne ta réponse|Écris ta réponse|Quelle est)", r"\n\n\1", text)
     return text.strip()
 
 
@@ -153,7 +157,7 @@ Analyse ces publications récentes (y compris les vidéos) et les commentaires d
 
 Ta mission :
 1. Si des commentaires montrent une incompréhension, une erreur fréquente ou une question d'un élève sur un post/vidéo récent, crée une NOUVELLE publication ciblée pour éclaircir ce point.
-2. Sinon, propose un NOUVEAU défi/piège scientifique différent des posts déjà publiés (varie entre 3e BEPC, 1re D et Terminale C & D, en Maths ou Physique-Chimie).
+2. Sinon, propose un NOUVEAU défi différent des posts récents : INTERDICTION de répéter la même matière ou la même formule (ex: n'utilise PAS v = d/t ni la cinématique si le dernier post était en Physique-Chimie). Varie entre Mathématiques (fonctions, suites, limites, vecteurs, probabilités, géométrie 3e) et Physique-Chimie (chimie organique, réactions, électricité, forces).
 3. Écris une formule compatible avec matplotlib mathtext (simple et sans commande exotique comme \\text ou \\mathrm complexe).
 
 Réponds UNIQUEMENT par un objet JSON valide sans aucun texte autour :
@@ -162,7 +166,7 @@ Réponds UNIQUEMENT par un objet JSON valide sans aucun texte autour :
   "titre": "Consigne très courte (max 32 caractères, sans LaTeX)",
   "formule": "$...$",
   "niveau": "Ex: Tle C & D ou 3ème ou 1re D",
-  "caption": "Légende Facebook engageante avec 3 choix A), B), C), SANS aucun symbole $ ni code LaTeX brut, appel à commentaire, et hashtags #EcoleEnLigneCI #CoteDIvoire #Revision"
+  "caption": "Légende Facebook aérée avec retours à la ligne (\\n) : titre en majuscules, saut de ligne, énoncé, saut de ligne, chaque choix sur sa propre ligne (A) ...\\nB) ...\\nC) ...), saut de ligne, appel à commentaire, saut de ligne, hashtags #EcoleEnLigneCI #CoteDIvoire #Revision. SANS aucun symbole $ ni code LaTeX brut."
 }}"""
 
     payload = {
