@@ -1,9 +1,14 @@
 import datetime
+import io
 import json
 import os
+import re
 import textwrap
 from pathlib import Path
 
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
 import requests
 from PIL import Image, ImageDraw, ImageFont
 
@@ -32,8 +37,64 @@ def get_today_entry(entries: list[dict]) -> dict:
     for entry in entries:
         if entry.get("date") == today_mmdd:
             return entry
-    # Si la date exacte n'est pas encore dans le JSON, on prend la première fiche disponible
     return entries[0]
+
+
+def render_formula_png(formula: str, max_width: int = 880, max_height: int = 165) -> Image.Image:
+    """Rend une expression LaTeX ($...$) en image RGBA blanche à fond transparent."""
+    expr = formula.strip()
+    if not (expr.startswith("$") and expr.endswith("$")):
+        expr = f"${expr}$"
+
+    fig = plt.figure(figsize=(10, 2.2), dpi=220)
+    fig.patch.set_alpha(0.0)
+    ax = fig.add_axes([0, 0, 1, 1])
+    ax.set_axis_off()
+    ax.text(
+        0.5,
+        0.5,
+        expr,
+        fontsize=40,
+        color="white",
+        ha="center",
+        va="center",
+    )
+
+    buf = io.BytesIO()
+    fig.savefig(buf, format="png", transparent=True, bbox_inches="tight", pad_inches=0.15)
+    plt.close(fig)
+    buf.seek(0)
+
+    formula_img = Image.open(buf).convert("RGBA")
+    # Redimensionne proportionnellement pour tenir dans le tableau noir
+    scale = min(max_width / formula_img.width, max_height / formula_img.height, 1.0)
+    new_size = (int(formula_img.width * scale), int(formula_img.height * scale))
+    return formula_img.resize(new_size, Image.Resampling.LANCZOS)
+
+
+def clean_latex_for_fb(text: str) -> str:
+    """Supprime les délimiteurs $ et les commandes LaTeX courantes dans la légende Facebook."""
+    if not text:
+        return ""
+    replacements = {
+        r"\ln": "ln",
+        r"\exp": "exp",
+        r"\times": "×",
+        r"\cdot": "·",
+        r"\leq": "≤",
+        r"\geq": "≥",
+        r"\neq": "≠",
+        r"\infty": "∞",
+        r"\pi": "π",
+        r"\rightarrow": "→",
+        r"\Rightarrow": "⇒",
+    }
+    cleaned = text
+    for src, dst in replacements.items():
+        cleaned = cleaned.replace(src, dst)
+    cleaned = re.sub(r"\^\{([^}]+)\}", r"^(\1)", cleaned)
+    cleaned = cleaned.replace("$", "").replace("{", "").replace("}", "")
+    return cleaned
 
 
 def generate_image(entry: dict) -> Path:
@@ -41,41 +102,55 @@ def generate_image(entry: dict) -> Path:
     img = img.resize((1280, 720))
     draw = ImageDraw.Draw(img)
 
-    # Zone centrale du tableau noir (coordonnées alignées sur template_elci.png)
+    # Zone centrale du tableau noir (alignée sur template_elci.png)
     cx = 640
     inner_top = 135
     inner_h = 450
 
-    font_sub = load_font(44, bold=True)
-    font_title = load_font(60, bold=True)
-    font_small = load_font(30, bold=True)
+    font_sub = load_font(42, bold=True)
+    font_title = load_font(56, bold=True)
+    font_small = load_font(26, bold=True)
 
     categorie = entry.get("categorie", "Leçon du jour")
     sous_titre = f"{categorie} :"
     titre = entry.get("titre", "").strip()
-    jour_label = f"Jour {entry.get('jour', '')}"
+    formule = entry.get("formule", "").strip()
+    badge_text = entry.get("niveau") or f"J{entry.get('jour', '')}"
 
     # Sous-titre orange souligné
     sub_bbox = draw.textbbox((0, 0), sous_titre, font=font_sub)
     sub_w = sub_bbox[2] - sub_bbox[0]
-    sub_y = inner_top + 65
+    sub_y = inner_top + 60
     draw.text((cx, sub_y), sous_titre, fill="#d9530f", font=font_sub, anchor="mm")
     draw.rectangle(
-        [cx - sub_w // 2, sub_y + 30, cx + sub_w // 2, sub_y + 34],
+        [cx - sub_w // 2, sub_y + 28, cx + sub_w // 2, sub_y + 32],
         fill="#d9530f",
     )
 
-    # Titre principal blanc (sur 1 à 2 lignes)
-    lines = textwrap.wrap(titre, width=22)[:3]
-    start_y = inner_top + 195 if len(lines) == 1 else inner_top + 165
-    for i, line in enumerate(lines):
-        draw.text((cx, start_y + i * 74), line, fill="#ffffff", font=font_title, anchor="mm")
+    if formule:
+        # Mode scientifique : titre court en haut + formule LaTeX rendue en grand au centre
+        if titre:
+            font_titre_sci = load_font(38, bold=True)
+            draw.text((cx, inner_top + 135), clean_latex_for_fb(titre), fill="#ffffff", font=font_titre_sci, anchor="mm")
+        formula_img = render_formula_png(formule)
+        fx = cx - formula_img.width // 2
+        fy = inner_top + 255 - formula_img.height // 2
+        img.paste(formula_img, (fx, fy), formula_img)
+    else:
+        # Mode classique (français / texte sans formule)
+        lines = textwrap.wrap(titre, width=22)[:3]
+        start_y = inner_top + 195 if len(lines) == 1 else inner_top + 165
+        for i, line in enumerate(lines):
+            draw.text((cx, start_y + i * 74), line, fill="#ffffff", font=font_title, anchor="mm")
 
-    # Pastille verte en bas du tableau noir avec le numéro du jour
+    # Pastille verte en bas du tableau noir
     pill_y = inner_top + inner_h - 62
-    r = 46
-    draw.ellipse([cx - r, pill_y - r, cx + r, pill_y + r], fill="#007a2e", outline="#ffffff", width=3)
-    draw.text((cx, pill_y), jour_label.replace("Jour ", "J"), fill="#ffffff", font=font_small, anchor="mm")
+    r = 46 if len(badge_text) <= 4 else 58
+    if len(badge_text) <= 4:
+        draw.ellipse([cx - r, pill_y - r, cx + r, pill_y + r], fill="#007a2e", outline="#ffffff", width=3)
+    else:
+        draw.rounded_rectangle([cx - r - 20, pill_y - 32, cx + r + 20, pill_y + 32], radius=24, fill="#007a2e", outline="#ffffff", width=3)
+    draw.text((cx, pill_y), badge_text, fill="#ffffff", font=font_small, anchor="mm")
 
     img.convert("RGB").save(OUTPUT_IMAGE, "PNG")
     return OUTPUT_IMAGE
@@ -110,40 +185,50 @@ def to_italic(text: str) -> str:
 def build_caption(entry: dict) -> str:
     jour = entry.get("jour", "")
     categorie = entry.get("categorie", "La leçon du jour")
-    titre = entry.get("titre", "").strip()
+    titre = clean_latex_for_fb(entry.get("titre", "").strip())
 
     lignes = [
-        f"{to_bold('366 jours pour mieux s\'exprimer en français')} - {to_bold(f'Jour {jour}')}.",
+        f"{to_bold('École en ligne C.I')} - {to_bold(f'Jour {jour}')}." if entry.get("formule") else f"{to_bold('366 jours pour mieux s\'exprimer en français')} - {to_bold(f'Jour {jour}')}.",
         f"{to_italic(categorie + ' :')} {to_italic(titre)}",
         "",
-        entry.get("regle", ""),
+        clean_latex_for_fb(entry.get("regle", "")),
         "",
     ]
 
     exemples = entry.get("exemples", [])
     if exemples:
-        lignes.append(f"🔹 {to_bold('À retenir :')}")
+        lignes.append(f"🔹 {to_bold('À retenir :' if not entry.get('formule') else 'Propositions :')}")
         numeros = ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣"]
         for i, ex in enumerate(exemples):
-            puce = numeros[i] if i < len(numeros) else "•"
-            lignes.append(f"{puce} {to_bold(ex.get('cas', ''))}")
-            lignes.append(ex.get("texte", ""))
+            cas = clean_latex_for_fb(ex.get("cas", ""))
+            texte = clean_latex_for_fb(ex.get("texte", ""))
+            if entry.get("formule"):
+                lignes.append(f"{to_bold(cas)} {texte}")
+            else:
+                puce = numeros[i] if i < len(numeros) else "•"
+                lignes.append(f"{puce} {to_bold(cas)}")
+                lignes.append(texte)
         lignes.append("")
 
     if entry.get("rappel"):
         lignes.append(f"🔹 {to_bold('La petite astuce :')}")
-        lignes.append(entry["rappel"])
+        lignes.append(clean_latex_for_fb(entry["rappel"]))
         lignes.append("")
 
     if entry.get("miniQuiz"):
         lignes.append(f"🔸 {to_bold('L\'exercice du jour :')}")
-        lignes.append(entry["miniQuiz"])
+        lignes.append(clean_latex_for_fb(entry["miniQuiz"]))
         lignes.append("")
 
+    hashtags = (
+        "#EcoleEnLigneCI #Maths #BacCD #CoteDIvoire #Revision"
+        if entry.get("formule")
+        else "#EcoleEnLigneCI #366JoursDeFrancais #GrammaireFrancaise #ApprendreLeFrancais #CoteDIvoire"
+    )
     lignes.extend([
         f"J'attends vos réponses en commentaire ! Et n'oubliez pas de {to_italic('liker')} la publication si ça vous a aidé !",
         "Abonne-toi à École en ligne C.I pour apprendre chaque jour !",
-        "#EcoleEnLigneCI #366JoursDeFrancais #GrammaireFrancaise #ApprendreLeFrancais #CoteDIvoire",
+        hashtags,
     ])
     return "\n".join(lignes)
 
