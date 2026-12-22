@@ -165,7 +165,7 @@ Réponds UNIQUEMENT par un objet JSON valide sans aucun texte autour :
   "caption": "Légende Facebook engageante avec 3 choix A), B), C), SANS aucun symbole $ ni code LaTeX brut, appel à commentaire, et hashtags #EcoleEnLigneCI #CoteDIvoire #Revision"
 }}"""
 
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={GEMINI_API_KEY}"
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key={GEMINI_API_KEY}"
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {"temperature": 0.7, "responseMimeType": "application/json"},
