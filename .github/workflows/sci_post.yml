@@ -1,24 +1,29 @@
 name: ELCI Publication Scientifique (Formules)
 
 on:
+  schedule:
+    - cron: "45 6 * * *"    # 06h45 GMT (avant les cours)
+    - cron: "30 12 * * *"   # 12h30 GMT (pause de midi)
+    - cron: "45 17 * * *"   # 17h45 GMT (retour des cours)
+    - cron: "15 20 * * *"   # 20h15 GMT (révisions du soir)
   workflow_dispatch:
     inputs:
       matiere:
-        description: "Matière / Rubrique (affichée en orange)"
-        required: true
-        default: "Piège de Maths :"
+        description: "Matière (laisser vide = analyse auto des posts/commentaires)"
+        required: false
+        default: ""
       titre:
-        description: "Consigne courte (affichée au-dessus de la formule)"
-        required: true
-        default: "Simplifie pour x > 0 :"
+        description: "Consigne courte (laisser vide = auto)"
+        required: false
+        default: ""
       formule:
-        description: "Formule LaTeX (ex: $\\ln(e^{2x}) - 2\\ln(x)$)"
-        required: true
-        default: "$\\ln(e^{2x}) - 2\\ln(x)$"
+        description: "Formule LaTeX (laisser vide = auto)"
+        required: false
+        default: ""
       niveau:
-        description: "Badge niveau (pastille verte)"
-        required: true
-        default: "Tle C & D"
+        description: "Badge niveau (laisser vide = auto)"
+        required: false
+        default: ""
 
 jobs:
   publish_sci:
@@ -33,10 +38,11 @@ jobs:
           sudo apt-get install -y fonts-dejavu-core
           pip install requests pillow matplotlib
 
-      - name: Générer l'image scientifique et publier sur Facebook
+      - name: Analyser, générer l'image et publier sur Facebook
         env:
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           SCI_MATIERE: ${{ github.event.inputs.matiere }}
           SCI_TITRE: ${{ github.event.inputs.titre }}
           SCI_FORMULE: ${{ github.event.inputs.formule }}
