@@ -272,13 +272,24 @@ def main() -> None:
             ),
         }
     else:
-        # Mode automatique intelligent : analyse des posts + commentaires récents
+       # Mode automatique intelligent : analyse des posts + commentaires récents
+        print("Étape 1 : Lecture des derniers posts et commentaires Facebook...")
         history = fetch_recent_posts_and_comments(limit=12)
-        post = generate_post_with_gemini(history)
-        if not post:
-            post = random.choice(FALLBACK_TOPICS)
-        print("Publication choisie :", post["matiere"], "|", post["titre"], "|", post["formule"])
+        print(f"Étape 1 OK : {len(history)} caractères récupérés.")
+        if history:
+            print("Aperçu récupéré :\n", history[:400], "\n---")
+        else:
+            print("Attention : aucun post/commentaire récupéré.")
 
+        print("Étape 2 : Envoi à Gemini pour analyse et création du sujet...")
+        post = generate_post_with_gemini(history)
+        if post:
+            print("Étape 2 OK : Sujet généré par Gemini.")
+        else:
+            print("Étape 2 ÉCHEC : Bascule sur un sujet de secours (FALLBACK_TOPICS).")
+            post = random.choice(FALLBACK_TOPICS)
+
+        print("Étape 3 : Sujet retenu ->", post["matiere"], "|", post["titre"], "|", post["formule"])
     try:
         image_path = generate_sci_image(post["matiere"], post["titre"], post["formule"], post["niveau"])
     except Exception as e:
