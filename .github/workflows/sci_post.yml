@@ -1,0 +1,44 @@
+name: ELCI Publication Scientifique (Formules)
+
+on:
+  workflow_dispatch:
+    inputs:
+      matiere:
+        description: "Matière / Rubrique (affichée en orange)"
+        required: true
+        default: "Piège de Maths :"
+      titre:
+        description: "Consigne courte (affichée au-dessus de la formule)"
+        required: true
+        default: "Simplifie pour x > 0 :"
+      formule:
+        description: "Formule LaTeX (ex: $\\ln(e^{2x}) - 2\\ln(x)$)"
+        required: true
+        default: "$\\ln(e^{2x}) - 2\\ln(x)$"
+      niveau:
+        description: "Badge niveau (pastille verte)"
+        required: true
+        default: "Tle C & D"
+
+jobs:
+  publish_sci:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le dépôt (et template_elci.png)
+        uses: actions/checkout@v4
+
+      - name: Installer Python et les polices
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-dejavu-core
+          pip install requests pillow matplotlib
+
+      - name: Générer l'image scientifique et publier sur Facebook
+        env:
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          SCI_MATIERE: ${{ github.event.inputs.matiere }}
+          SCI_TITRE: ${{ github.event.inputs.titre }}
+          SCI_FORMULE: ${{ github.event.inputs.formule }}
+          SCI_NIVEAU: ${{ github.event.inputs.niveau }}
+        run: python scripts/publish_sci.py
