@@ -19,5 +19,32 @@
     "rappel": "Pensez aussi à vérifier l’accord du participe passé.",
     "miniQuiz": "Complétez en commentaire : « Elle est allée cherch___ son cahier. » (-é ou -er ?)",
     "reponseQuiz": "La bonne réponse est -er (chercher), car on peut dire « Elle est allée vendre son cahier »."
+  },
+  {
+    "jour": 65,
+    "date": "03-05",
+    "dateLabel": "5 mars",
+    "categorie": "Piège de Maths",
+    "niveau": "Tle C&D",
+    "titre": "Simplification avec ln et exp",
+    "formule": "$\\ln(e^{2x}) - 2\\ln(x)$",
+    "regle": "On teste les futurs bacheliers ! Pour x > 0, quelle est la bonne simplification ?",
+    "exemples": [
+      {
+        "cas": "A)",
+        "texte": "0"
+      },
+      {
+        "cas": "B)",
+        "texte": "2x − 2 ln(x)"
+      },
+      {
+        "cas": "C)",
+        "texte": "Une autre réponse (laquelle ?)"
+      }
+    ],
+    "rappel": "",
+    "miniQuiz": "Donne ta réponse (A, B ou C) en commentaire !",
+    "reponseQuiz": "La bonne réponse est B) 2x − 2 ln(x), car ln(e^(2x)) = 2x et −2 ln(x) reste inchangé (on ne peut pas simplifier davantage)."
   }
 ]
