@@ -16,7 +16,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y fonts-dejavu-core
-          pip install requests pillow
+          pip install requests pillow matplotlib
 
       - name: Générer l'image et publier sur Facebook
         env:
