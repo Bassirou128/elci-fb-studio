@@ -165,22 +165,32 @@ Réponds UNIQUEMENT par un objet JSON valide sans aucun texte autour :
   "caption": "Légende Facebook engageante avec 3 choix A), B), C), SANS aucun symbole $ ni code LaTeX brut, appel à commentaire, et hashtags #EcoleEnLigneCI #CoteDIvoire #Revision"
 }}"""
 
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key={GEMINI_API_KEY}"
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {"temperature": 0.7, "responseMimeType": "application/json"},
     }
-    try:
-        res = requests.post(url, json=payload, timeout=45)
-        res.raise_for_status()
-        raw = res.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
-        raw = re.sub(r"^```json\s*|\s*```$", "", raw, flags=re.IGNORECASE).strip()
-        data = json.loads(raw)
-        if all(k in data and data[k] for k in ("matiere", "titre", "formule", "niveau", "caption")):
-            data["caption"] = clean_latex_for_fb(data["caption"])
-            return data
-    except Exception as e:
-        print("Erreur Gemini :", e)
+    models = [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash",
+        "gemini-3.6-flash",
+    ]
+    for model in models:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={GEMINI_API_KEY}"
+        try:
+            print(f"Essai du modèle {model}...")
+            res = requests.post(url, json=payload, timeout=45)
+            if not res.ok:
+                print(f"Modèle {model} indisponible ({res.status_code}), passage au suivant...")
+                continue
+            raw = res.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+            raw = re.sub(r"^```json\s*|\s*```$", "", raw, flags=re.IGNORECASE).strip()
+            data = json.loads(raw)
+            if all(k in data and data[k] for k in ("matiere", "titre", "formule", "niveau", "caption")):
+                data["caption"] = clean_latex_for_fb(data["caption"])
+                print(f"Réponse réussie avec {model}.")
+                return data
+        except Exception as e:
+            print(f"Erreur Gemini ({model}) :", e)
     return None
 
 
