@@ -1,8 +1,9 @@
+import datetime
 import io
 import json
 import os
-import random
 import re
+import textwrap
 from pathlib import Path
 
 import matplotlib
@@ -19,56 +20,20 @@ FB_PAGE_ID = os.environ["FB_PAGE_ID"]
 FB_PAGE_TOKEN = os.environ["FB_PAGE_TOKEN"]
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 
-# Secours si l'API Gemini ou la lecture des commentaires est temporairement indisponible
-FALLBACK_TOPICS = [
-    {
-        "matiere": "Piège de Maths :",
-        "titre": "Simplifie pour x > 0 :",
-        "formule": r"$\ln(e^{2x}) - 2\ln(x)$",
-        "niveau": "Tle C & D",
-        "caption": (
-            "PIÈGE DE MATHS (TLE C & D)\n\n"
-            "On teste les futurs bacheliers !\n"
-            "Pour x > 0, quelle est la bonne simplification de l'expression sur le tableau ?\n\n"
-            "A) 0\n"
-            "B) 2x − 2 ln(x)\n"
-            "C) Une autre réponse (laquelle ?)\n\n"
-            "Donne ta réponse en commentaire !\n\n"
-            "#EcoleEnLigneCI #Maths #BacCD #CoteDIvoire #Revision"
-        ),
-    },
-    {
-        "matiere": "Défi BEPC 3e :",
-        "titre": "Calcule l'hypoténuse BC :",
-        "formule": r"$AB = 6\ \mathrm{cm},\quad AC = 8\ \mathrm{cm}$",
-        "niveau": "3ème",
-        "caption": (
-            "DÉFI MATHS 3E (BEPC)\n\n"
-            "Le triangle ABC est rectangle en A.\n"
-            "Avec AB = 6 cm et AC = 8 cm, combien mesure le côté [BC] ?\n\n"
-            "A) 14 cm\n"
-            "B) 10 cm\n"
-            "C) 28 cm\n\n"
-            "Écris ta réponse et la propriété utilisée en commentaire !\n\n"
-            "#EcoleEnLigneCI #BEPC #Maths3e #CoteDIvoire #Revision"
-        ),
-    },
-    {
-        "matiere": "Physique-Chimie :",
-        "titre": "Vitesse moyenne :",
-        "formule": r"$v = \frac{d}{t}$",
-        "niveau": "3e / 2nde",
-        "caption": (
-            "QUIZ PHYSIQUE-CHIMIE\n\n"
-            "Un élève parcourt 18 km en 30 minutes.\n"
-            "Quelle est sa vitesse moyenne en km/h ?\n\n"
-            "A) 9 km/h\n"
-            "B) 36 km/h\n"
-            "C) 60 km/h\n\n"
-            "Attention au piège des unités ! Donne ta réponse en commentaire.\n\n"
-            "#EcoleEnLigneCI #PhysiqueChimie #CoteDIvoire #Revision"
-        ),
-    },
+# Rotation équilibrée selon l'heure GMT du créneau
+SLOT_SUBJECTS = {
+    6: ("Mathématiques", True),         # 06h45 GMT
+    12: ("SVT (Sciences de la Vie et de la Terre)", False),  # 12h30 GMT
+    17: ("Physique-Chimie", True),      # 17h45 GMT
+    20: ("Philosophie ou Histoire-Géographie", False),       # 20h15 GMT
+}
+
+ALL_SUBJECTS = [
+    ("Mathématiques", True),
+    ("SVT (Sciences de la Vie et de la Terre)", False),
+    ("Physique-Chimie", True),
+    ("Philosophie", False),
+    ("Histoire-Géographie", False),
 ]
 
 
@@ -83,11 +48,22 @@ def load_font(size: int, bold: bool = True) -> ImageFont.FreeTypeFont:
     return ImageFont.load_default()
 
 
-def fetch_recent_posts_and_comments(limit: int = 12) -> str:
-    """Récupère les dernières publications (dont vidéos) et les commentaires des élèves."""
+def pick_subject() -> tuple[str, bool]:
+    now = datetime.datetime.now(datetime.timezone.utc)
+    if now.hour in SLOT_SUBJECTS:
+        # En soirée (20h), alterne automatiquement entre Philosophie et Histoire-Géographie selon le jour
+        if now.hour == 20:
+            return ("Philosophie", False) if now.day % 2 == 0 else ("Histoire-Géographie", False)
+        return SLOT_SUBJECTS[now.hour]
+    # En test manuel, alterne selon le jour/heure
+    return ALL_SUBJECTS[(now.day + now.hour) % len(ALL_SUBJECTS)]
+
+
+def fetch_recent_posts_and_comments(limit: int = 30) -> str:
+    """Récupère les 30 dernières publications et commentaires pour éviter toute répétition."""
     url = f"https://graph.facebook.com/v21.0/{FB_PAGE_ID}/posts"
     params = {
-        "fields": "message,comments.limit(15){message}",
+        "fields": "message,comments.limit(10){message}",
         "limit": limit,
         "access_token": FB_PAGE_TOKEN,
     }
@@ -107,9 +83,9 @@ def fetch_recent_posts_and_comments(limit: int = 12) -> str:
                 for c in post.get("comments", {}).get("data", [])
                 if c.get("message")
             ]
-            bloc = f"Post {idx} : {msg[:260]}"
+            bloc = f"Post {idx} : {msg[:240]}"
             if comms:
-                bloc += "\nCommentaires : " + " | ".join(comms[:8])
+                bloc += "\nCommentaires : " + " | ".join(comms[:6])
             blocs.append(bloc)
         return "\n\n".join(blocs)
     except Exception as e:
@@ -118,6 +94,7 @@ def fetch_recent_posts_and_comments(limit: int = 12) -> str:
 
 
 def clean_latex_for_fb(text: str) -> str:
+    """Supprime tout code LaTeX résiduel et aère la légende Facebook."""
     if not text:
         return ""
     replacements = {
@@ -132,46 +109,84 @@ def clean_latex_for_fb(text: str) -> str:
         r"\pi": "π",
         r"\rightarrow": "→",
         r"\Rightarrow": "⇒",
+        r"\approx": "≈",
+        r"\pm": "±",
+        r"\Delta": "Δ",
+        r"\alpha": "α",
+        r"\beta": "β",
+        r"\quad": " ",
+        r"\,": " ",
+        r"\;": " ",
     }
     for src, dst in replacements.items():
         text = text.replace(src, dst)
+
+    # Convertit \frac{a}{b} en (a)/(b) et \sqrt{a} en √(a)
+    text = re.sub(r"\\frac\{([^{}]+)\}\{([^{}]+)\}", r"(\1)/(\2)", text)
+    text = re.sub(r"\\sqrt\{([^{}]+)\}", r"√(\1)", text)
+    text = re.sub(r"\\(?:text|mathrm|mathbf|textit)\{([^{}]+)\}", r"\1", text)
+    # Supprime toute autre commande \commande restante
+    text = re.sub(r"\\[a-zA-Z]+", "", text)
     text = text.replace("$", "").replace("{", "").replace("}", "")
-    # Force un retour à la ligne propre devant A), B), C) et les hashtags
-    text = re.sub(r"\s*([ABC]\))", r"\n\1", text)
-    text = re.sub(r"\s*(#\w+)", r"\n\n\1", text, count=1)
-    text = re.sub(r"\s*(Donne ta réponse|Écris ta réponse|Quelle est)", r"\n\n\1", text)
+    text = re.sub(r"\*{1,2}([^*\n]+)\*{1,2}", r"\1", text)
+
+    # Force des retours à la ligne propres devant A), B), C), l'appel à l'action et les hashtags
+    text = re.sub(r"[ \t]*([ABC]\))", r"\n\1", text)
+    text = re.sub(r"\n{3,}", "\n\n", text)
+    text = re.sub(r"[ \t]+(#\w+)", r"\n\n\1", text, count=1)
+    text = re.sub(r"[ \t]*(Donne ta réponse|Écris ta réponse|Dis-nous en commentaire)", r"\n\n\1", text)
     return text.strip()
 
 
-def generate_post_with_gemini(history_text: str) -> dict | None:
+def generate_post_with_gemini(history_text: str, subject: str, needs_formula: bool) -> dict | None:
     if not GEMINI_API_KEY:
-        print("GEMINI_API_KEY absente, utilisation d'un sujet de secours.")
+        print("GEMINI_API_KEY absente.")
         return None
 
-    prompt = f"""Tu es le professeur principal d'École en ligne C.I. (programme secondaire ivoirien : 3e, 2nde C, 1re D, Terminale C et D en Mathématiques, Physique-Chimie et SVT).
+    formula_rule = (
+        '3. Pour le champ "formule", écris UNE expression mathématique ou physique SIMPLE entre $...$, '
+        'compatible avec matplotlib mathtext (sans \\text, sans \\mathrm complexe, sans flèche double). '
+        'Exemple : "$f(x) = \\frac{2x+1}{x-3}$" ou "$U = R \\times I$".'
+        if needs_formula
+        else '3. Comme la matière est littéraire ou SVT, laisse le champ "formule" STRICTEMENT VIDE : "". '
+        'Le champ "texte_tableau" contiendra la notion clé, la question courte ou la citation (max 65 caractères, sans LaTeX).'
+    )
 
-Analyse ces publications récentes (y compris les vidéos) et les commentaires des élèves :
+    prompt = f"""Tu es un professeur expérimenté d'École en ligne C.I. (programme secondaire ivoirien : 3e, 2nde, 1re, Terminale).
+Ton style doit être naturel, humain, clair et engageant (comme un vrai enseignant qui s'adresse à ses élèves).
+
+Matière OBLIGATOIRE pour cette publication : {subject}
+
+Voici les 30 dernières publications et commentaires de la page :
 ---
 {history_text or "Aucun historique disponible."}
 ---
 
-Ta mission :
-1. Si des commentaires montrent une incompréhension, une erreur fréquente ou une question d'un élève sur un post/vidéo récent, crée une NOUVELLE publication ciblée pour éclaircir ce point.
-2. Sinon, propose un NOUVEAU défi différent des posts récents : INTERDICTION de répéter la même matière ou la même formule (ex: n'utilise PAS v = d/t ni la cinématique si le dernier post était en Physique-Chimie). Varie entre Mathématiques (fonctions, suites, limites, vecteurs, probabilités, géométrie 3e) et Physique-Chimie (chimie organique, réactions, électricité, forces).
-3. Écris une formule compatible avec matplotlib mathtext (simple et sans commande exotique comme \\text ou \\mathrm complexe).
+Consignes strictes :
+1. Choisis un thème COMPLETEMENT DIFFÉRENT de toutes les publications récentes ci-dessus (aucune répétition de sujet, ni de formule, ni de notion).
+2. Si un commentaire d'élève montre une erreur ou une question sur un post récent dans la matière demandée, profites-en pour éclaircir ce point.
+{formula_rule}
+4. Dans la légende ("caption"), INTERDICTION ABSOLUE d'utiliser des symboles LaTeX ($, \\, \\frac, {{, }}) ou des étoiles Markdown (**). Écris en français naturel.
+5. Structure de "caption" aérée avec des retours à la ligne (\\n) :
+   - Titre court en majuscules
+   - Saut de ligne + question ou mini-défi clair
+   - Saut de ligne + 3 choix sur des lignes séparées (A) ...\\nB) ...\\nC) ...) OU question ouverte courte (ex: "Selon toi, quel auteur défend cette idée ?")
+   - Saut de ligne + appel naturel à répondre en commentaire
+   - Saut de ligne + hashtags (#EcoleEnLigneCI #CoteDIvoire #Revision + hashtag de la matière)
 
-Réponds UNIQUEMENT par un objet JSON valide sans aucun texte autour :
+Réponds UNIQUEMENT par un objet JSON valide :
 {{
-  "matiere": "Ex: Piège de Maths : ou Défi BEPC 3e : ou Physique-Chimie :",
-  "titre": "Consigne très courte (max 32 caractères, sans LaTeX)",
-  "formule": "$...$",
-  "niveau": "Ex: Tle C & D ou 3ème ou 1re D",
-  "caption": "Légende Facebook aérée avec retours à la ligne (\\n) : titre en majuscules, saut de ligne, énoncé, saut de ligne, chaque choix sur sa propre ligne (A) ...\\nB) ...\\nC) ...), saut de ligne, appel à commentaire, saut de ligne, hashtags #EcoleEnLigneCI #CoteDIvoire #Revision. SANS aucun symbole $ ni code LaTeX brut."
+  "matiere": "Ex: Piège de Maths : ou SVT : ou Physique-Chimie : ou Philosophie : ou Histoire-Géo :",
+  "titre": "Consigne courte (max 34 caractères, sans LaTeX)",
+  "formule": "Expression entre $...$ pour Maths/PC uniquement, sinon vide",
+  "texte_tableau": "Notion/citation courte pour SVT/Philo/Hist-Géo (max 65 caractères), sinon vide",
+  "niveau": "Ex: 3ème ou 2nde ou 1re D ou Tle C & D ou Tle A & D",
+  "caption": "Légende naturelle prête à publier, sans aucun symbole $ ni \\\\"
 }}"""
 
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {"temperature": 0.7, "responseMimeType": "application/json"},
+        "generationConfig": {"temperature": 0.85, "responseMimeType": "application/json"},
     }
     models = [
         "gemini-3.5-flash-lite",
@@ -189,7 +204,10 @@ Réponds UNIQUEMENT par un objet JSON valide sans aucun texte autour :
             raw = res.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
             raw = re.sub(r"^```json\s*|\s*```$", "", raw, flags=re.IGNORECASE).strip()
             data = json.loads(raw)
-            if all(k in data and data[k] for k in ("matiere", "titre", "formule", "niveau", "caption")):
+            if all(data.get(k) for k in ("matiere", "titre", "niveau", "caption")):
+                data["formule"] = (data.get("formule") or "").strip()
+                data["texte_tableau"] = clean_latex_for_fb(data.get("texte_tableau") or "")
+                data["titre"] = clean_latex_for_fb(data["titre"])
                 data["caption"] = clean_latex_for_fb(data["caption"])
                 print(f"Réponse réussie avec {model}.")
                 return data
@@ -220,7 +238,7 @@ def render_formula_png(formula: str, max_width: int = 920, max_height: int = 200
     return formula_img.resize(new_size, Image.Resampling.LANCZOS)
 
 
-def generate_sci_image(matiere: str, titre: str, formule: str, niveau: str) -> Path:
+def generate_sci_image(matiere: str, titre: str, formule: str, texte_tableau: str, niveau: str) -> Path:
     img = Image.open(TEMPLATE_FILE).convert("RGBA").resize((1280, 720))
     draw = ImageDraw.Draw(img)
 
@@ -230,21 +248,32 @@ def generate_sci_image(matiere: str, titre: str, formule: str, niveau: str) -> P
 
     font_sub = load_font(42, bold=True)
     font_title = load_font(38, bold=True)
+    font_body = load_font(42, bold=True)
     font_badge = load_font(26, bold=True)
 
+    # En-tête orange souligné
     sub_bbox = draw.textbbox((0, 0), matiere, font=font_sub)
     sub_w = sub_bbox[2] - sub_bbox[0]
     sub_y = inner_top + 60
     draw.text((cx, sub_y), matiere, fill="#d9530f", font=font_sub, anchor="mm")
     draw.rectangle([cx - sub_w // 2, sub_y + 28, cx + sub_w // 2, sub_y + 32], fill="#d9530f")
 
+    # Consigne courte
     draw.text((cx, inner_top + 135), titre, fill="#ffffff", font=font_title, anchor="mm")
 
-    formula_img = render_formula_png(formule)
-    fx = cx - formula_img.width // 2
-    fy = inner_top + 258 - formula_img.height // 2
-    img.paste(formula_img, (fx, fy), formula_img)
+    # Zone centrale : soit formule rendue proprement (Maths/PC), soit texte naturel multi-lignes (SVT/Philo/Hist-Géo)
+    if formule:
+        formula_img = render_formula_png(formule)
+        fx = cx - formula_img.width // 2
+        fy = inner_top + 258 - formula_img.height // 2
+        img.paste(formula_img, (fx, fy), formula_img)
+    elif texte_tableau:
+        lines = textwrap.wrap(texte_tableau, width=30)[:3]
+        start_y = inner_top + 255 - ((len(lines) - 1) * 28)
+        for i, line in enumerate(lines):
+            draw.text((cx, start_y + i * 56), line, fill="#f3f4f6", font=font_body, anchor="mm")
 
+    # Pastille verte du niveau
     pill_y = inner_top + inner_h - 62
     half_w = max(88, len(niveau) * 11 + 24)
     draw.rounded_rectangle([cx - half_w, pill_y - 30, cx + half_w, pill_y + 30], radius=24, fill="#007a2e", outline="#ffffff", width=3)
@@ -270,49 +299,53 @@ def publish_to_facebook(image_path: Path, caption: str) -> dict:
 
 
 def main() -> None:
-    # Mode manuel : si l'utilisateur remplit une formule dans GitHub Actions
     manual_formule = os.environ.get("SCI_FORMULE", "").strip()
     if manual_formule:
         post = {
             "matiere": os.environ.get("SCI_MATIERE", "Piège de Maths :").strip() or "Piège de Maths :",
             "titre": os.environ.get("SCI_TITRE", "Résous :").strip() or "Résous :",
             "formule": manual_formule,
+            "texte_tableau": "",
             "niveau": os.environ.get("SCI_NIVEAU", "Tle C & D").strip() or "Tle C & D",
-            "caption": os.environ.get("SCI_CAPTION", "").strip() or (
-                f"{os.environ.get('SCI_MATIERE', 'QUIZ SCIENTIFIQUE')}\n\n"
-                "Observe bien l'expression affichée sur le tableau !\n"
-                "Donne ta réponse et ton raisonnement en commentaire.\n\n"
-                "#EcoleEnLigneCI #Maths #CoteDIvoire #Revision"
+            "caption": clean_latex_for_fb(
+                os.environ.get("SCI_CAPTION", "").strip()
+                or (
+                    f"{os.environ.get('SCI_MATIERE', 'QUIZ SCIENTIFIQUE')}\n\n"
+                    "Observe bien l'expression affichée sur le tableau !\n"
+                    "Donne ta réponse et ton raisonnement en commentaire.\n\n"
+                    "#EcoleEnLigneCI #Maths #CoteDIvoire #Revision"
+                )
             ),
         }
     else:
-       # Mode automatique intelligent : analyse des posts + commentaires récents
-        print("Étape 1 : Lecture des derniers posts et commentaires Facebook...")
-        history = fetch_recent_posts_and_comments(limit=12)
-        print(f"Étape 1 OK : {len(history)} caractères récupérés.")
-        if history:
-            print("Aperçu récupéré :\n", history[:400], "\n---")
-        else:
-            print("Attention : aucun post/commentaire récupéré.")
+        subject, needs_formula = pick_subject()
+        print(f"Étape 1 : Matière du créneau -> {subject} (formule: {needs_formula})")
+        history = fetch_recent_posts_and_comments(limit=30)
+        print(f"Étape 1 OK : {len(history)} caractères récupérés sur les 30 derniers posts.")
 
-        print("Étape 2 : Envoi à Gemini pour analyse et création du sujet...")
-        post = generate_post_with_gemini(history)
-        if post:
-            print("Étape 2 OK : Sujet généré par Gemini.")
-        else:
-            print("Étape 2 ÉCHEC : Bascule sur un sujet de secours (FALLBACK_TOPICS).")
-            post = random.choice(FALLBACK_TOPICS)
+        print("Étape 2 : Envoi à Gemini pour analyse et création d'un sujet inédit...")
+        post = generate_post_with_gemini(history, subject, needs_formula)
+        if not post:
+            print("Étape 2 ÉCHEC : Gemini indisponible — publication annulée pour éviter toute répétition.")
+            return
 
-        print("Étape 3 : Sujet retenu ->", post["matiere"], "|", post["titre"], "|", post["formule"])
+        print("Étape 3 : Sujet retenu ->", post["matiere"], "|", post["titre"], "|", post["formule"] or post["texte_tableau"])
+
     try:
-        image_path = generate_sci_image(post["matiere"], post["titre"], post["formule"], post["niveau"])
+        image_path = generate_sci_image(
+            post["matiere"],
+            post["titre"],
+            post.get("formule", ""),
+            post.get("texte_tableau", ""),
+            post["niveau"],
+        )
     except Exception as e:
-        print("Formule non supportée par mathtext, bascule sur un sujet de secours :", e)
-        post = random.choice(FALLBACK_TOPICS)
-        image_path = generate_sci_image(post["matiere"], post["titre"], post["formule"], post["niveau"])
+        print("Erreur de rendu de la formule :", e)
+        print("Publication annulée pour éviter un affichage cassé.")
+        return
 
     result = publish_to_facebook(image_path, post["caption"])
-    print("Publication scientifique réussie :", result)
+    print("Publication réussie :", result)
 
 
 if __name__ == "__main__":
