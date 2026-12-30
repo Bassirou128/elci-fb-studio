@@ -20,6 +20,31 @@ FB_PAGE_ID = os.environ["FB_PAGE_ID"]
 FB_PAGE_TOKEN = os.environ["FB_PAGE_TOKEN"]
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 
+# Progression autorisée : Gemini n'a PAS le droit de sortir de ces chapitres
+# (Tu peux en ajouter ici dès que la classe aborde un nouveau chapitre)
+PROGRESSION_AUTORISEE = {
+    "Mathématiques": (
+        "Limites et continuité, Dérivations, Étude de fonctions, "
+        "Fonction logarithme népérien (ln), Primitives. "
+        "INTERDICTION d'aborder des chapitres non encore vus comme les nombres complexes, "
+        "les équations différentielles, les intégrales ou les probabilités."
+    ),
+    "Physique-Chimie": (
+        "S'appuyer STRICTEMENT sur les chapitres déjà publiés dans l'historique récent de la page "
+        "(ne jamais anticiper un chapitre absent des publications/vidéos récentes)."
+    ),
+    "SVT (Sciences de la Vie et de la Terre)": (
+        "S'appuyer STRICTEMENT sur les chapitres déjà publiés dans l'historique récent de la page "
+        "(ne jamais anticiper un chapitre absent des publications/vidéos récentes)."
+    ),
+    "Philosophie": (
+        "S'appuyer STRICTEMENT sur les notions, auteurs et thèmes déjà publiés dans l'historique récent de la page."
+    ),
+    "Histoire-Géographie": (
+        "S'appuyer STRICTEMENT sur les chapitres, dates et thèmes déjà publiés dans l'historique récent de la page."
+    ),
+}
+
 # Rotation équilibrée selon l'heure GMT du créneau
 SLOT_SUBJECTS = {
     6: ("Mathématiques", True),         # 06h45 GMT
@@ -59,11 +84,11 @@ def pick_subject() -> tuple[str, bool]:
     return ALL_SUBJECTS[(now.day + now.hour) % len(ALL_SUBJECTS)]
 
 
-def fetch_recent_posts_and_comments(limit: int = 30) -> str:
-    """Récupère les 30 dernières publications et commentaires pour éviter toute répétition."""
+def fetch_recent_posts_and_comments(limit: int = 50) -> str:
+    """Récupère les 50 dernières publications (textes, vidéos, quiz) et commentaires."""
     url = f"https://graph.facebook.com/v21.0/{FB_PAGE_ID}/posts"
     params = {
-        "fields": "message,comments.limit(10){message}",
+        "fields": "message,comments.limit(15){message}",
         "limit": limit,
         "access_token": FB_PAGE_TOKEN,
     }
@@ -83,9 +108,9 @@ def fetch_recent_posts_and_comments(limit: int = 30) -> str:
                 for c in post.get("comments", {}).get("data", [])
                 if c.get("message")
             ]
-            bloc = f"Post {idx} : {msg[:240]}"
+            bloc = f"Post {idx} : {msg[:380]}"
             if comms:
-                bloc += "\nCommentaires : " + " | ".join(comms[:6])
+                bloc += "\nCommentaires élèves : " + " | ".join(comms[:12])
             blocs.append(bloc)
         return "\n\n".join(blocs)
     except Exception as e:
@@ -121,11 +146,9 @@ def clean_latex_for_fb(text: str) -> str:
     for src, dst in replacements.items():
         text = text.replace(src, dst)
 
-    # Convertit \frac{a}{b} en (a)/(b) et \sqrt{a} en √(a)
     text = re.sub(r"\\frac\{([^{}]+)\}\{([^{}]+)\}", r"(\1)/(\2)", text)
     text = re.sub(r"\\sqrt\{([^{}]+)\}", r"√(\1)", text)
     text = re.sub(r"\\(?:text|mathrm|mathbf|textit)\{([^{}]+)\}", r"\1", text)
-    # Supprime toute autre commande \commande restante
     text = re.sub(r"\\[a-zA-Z]+", "", text)
     text = text.replace("$", "").replace("{", "").replace("}", "")
     text = re.sub(r"\*{1,2}([^*\n]+)\*{1,2}", r"\1", text)
@@ -143,12 +166,17 @@ def generate_post_with_gemini(history_text: str, subject: str, needs_formula: bo
         print("GEMINI_API_KEY absente.")
         return None
 
+    progression_rule = PROGRESSION_AUTORISEE.get(
+        subject,
+        "S'appuyer STRICTEMENT sur les chapitres déjà publiés dans l'historique récent de la page.",
+    )
+
     formula_rule = (
-        '3. Pour le champ "formule", écris UNE expression mathématique ou physique SIMPLE entre $...$, '
+        '4. Pour le champ "formule", écris UNE expression mathématique ou physique SIMPLE entre $...$, '
         'compatible avec matplotlib mathtext (sans \\text, sans \\mathrm complexe, sans flèche double). '
         'Exemple : "$f(x) = \\frac{2x+1}{x-3}$" ou "$U = R \\times I$".'
         if needs_formula
-        else '3. Comme la matière est littéraire ou SVT, laisse le champ "formule" STRICTEMENT VIDE : "". '
+        else '4. Comme la matière est littéraire ou SVT, laisse le champ "formule" STRICTEMENT VIDE : "". '
         'Le champ "texte_tableau" doit contenir UNIQUEMENT une QUESTION COURTE, une accroche ou une phrase à trou '
         '(ex: "Conférence de Bandung : en quelle année ?"). '
         "INTERDICTION ABSOLUE d'y écrire la réponse, la date correcte ou la solution du quiz."
@@ -159,20 +187,24 @@ Ton style doit être naturel, humain, clair et engageant (comme un vrai enseigna
 
 Matière OBLIGATOIRE pour cette publication : {subject}
 
-Voici les 30 dernières publications et commentaires de la page :
+PROGRESSION AUTORISÉE (RÈGLE ABSOLUE) :
+{progression_rule}
+
+Voici les 50 dernières publications (textes, vidéos, quiz) et les commentaires des élèves sur la page :
 ---
 {history_text or "Aucun historique disponible."}
 ---
 
 Consignes strictes :
-1. Choisis un thème COMPLETEMENT DIFFÉRENT de toutes les publications récentes ci-dessus (aucune répétition de sujet, ni de formule, ni de notion).
-2. Si un commentaire d'élève montre une erreur ou une question sur un post récent dans la matière demandée, profites-en pour éclaircir ce point.
+1. Analyse en priorité les publications et commentaires récents liés à la matière "{subject}" pour identifier les chapitres déjà vus et les difficultés ou erreurs fréquentes des élèves.
+2. RESTE STRICTEMENT dans les chapitres de la PROGRESSION AUTORISÉE / déjà publiés sur la page. N'introduis JAMAIS un chapitre futur qui n'a pas encore été abordé par les élèves.
+3. Crée un NOUVEL exercice ou une NOUVELLE question (ne copie jamais un exercice déjà posé mot pour mot : change les valeurs, l'angle ou la formulation), ciblé sur une incompréhension repérée en commentaire ou sur une notion déjà vue.
 {formula_rule}
-4. Dans la légende ("caption"), INTERDICTION ABSOLUE d'utiliser des symboles LaTeX ($, \\, \\frac, {{, }}) ou des étoiles Markdown (**). Écris en français naturel.
-5. Structure de "caption" aérée avec des retours à la ligne (\\n) :
+5. Dans la légende ("caption"), INTERDICTION ABSOLUE d'utiliser des symboles LaTeX ($, \\, \\frac, {{, }}) ou des étoiles Markdown (**). Écris en français naturel.
+6. Structure de "caption" aérée avec des retours à la ligne (\\n) :
   - Titre court en majuscules
   - Saut de ligne + question ou mini-défi clair
-  - Saut de ligne + 3 choix sur des lignes séparées (A) ...\\nB) ...\\nC) ...) OU question ouverte courte (ex: "Selon toi, quel auteur défend cette idée ?")
+  - Saut de ligne + 3 choix sur des lignes séparées (A) ...\\nB) ...\\nC) ...) OU question ouverte courte
   - Saut de ligne + appel naturel à répondre en commentaire
   - Saut de ligne + hashtags (#EcoleEnLigneCI #CoteDIvoire #Revision + hashtag de la matière)
 
@@ -188,7 +220,7 @@ Réponds UNIQUEMENT par un objet JSON valide :
 
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {"temperature": 0.85, "responseMimeType": "application/json"},
+        "generationConfig": {"temperature": 0.75, "responseMimeType": "application/json"},
     }
     models = [
         "gemini-3.5-flash-lite",
@@ -322,10 +354,10 @@ def main() -> None:
     else:
         subject, needs_formula = pick_subject()
         print(f"Étape 1 : Matière du créneau -> {subject} (formule: {needs_formula})")
-        history = fetch_recent_posts_and_comments(limit=30)
-        print(f"Étape 1 OK : {len(history)} caractères récupérés sur les 30 derniers posts.")
+        history = fetch_recent_posts_and_comments(limit=50)
+        print(f"Étape 1 OK : {len(history)} caractères récupérés sur les 50 derniers posts.")
 
-        print("Étape 2 : Envoi à Gemini pour analyse et création d'un sujet inédit...")
+        print("Étape 2 : Envoi à Gemini pour analyse de la progression et création d'un sujet ciblé...")
         post = generate_post_with_gemini(history, subject, needs_formula)
         if not post:
             print("Étape 2 ÉCHEC : Gemini indisponible — publication annulée pour éviter toute répétition.")
