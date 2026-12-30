@@ -1,15 +1,15 @@
-name: ELCI Publication Scientifique (Formules)
+name: ELCI Publication Multi-Matières (Tableau)
 
 on:
   schedule:
-    - cron: "45 6 * * *"    # 06h45 GMT (avant les cours)
-    - cron: "30 12 * * *"   # 12h30 GMT (pause de midi)
-    - cron: "45 17 * * *"   # 17h45 GMT (retour des cours)
-    - cron: "15 20 * * *"   # 20h15 GMT (révisions du soir)
+    - cron: "45 6 * * *"    # 06h45 GMT (Mathématiques)
+    - cron: "30 12 * * *"   # 12h30 GMT (SVT)
+    - cron: "45 17 * * *"   # 17h45 GMT (Physique-Chimie)
+    - cron: "15 20 * * *"   # 20h15 GMT (Philosophie / Histoire-Géographie)
   workflow_dispatch:
     inputs:
       matiere:
-        description: "Matière (laisser vide = analyse auto des posts/commentaires)"
+        description: "Matière (laisser vide = rotation auto)"
         required: false
         default: ""
       titre:
