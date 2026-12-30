@@ -130,8 +130,8 @@ def clean_latex_for_fb(text: str) -> str:
     text = text.replace("$", "").replace("{", "").replace("}", "")
     text = re.sub(r"\*{1,2}([^*\n]+)\*{1,2}", r"\1", text)
 
-    # Force des retours à la ligne propres devant A), B), C), l'appel à l'action et les hashtags
-    text = re.sub(r"[ \t]*([ABC]\))", r"\n\1", text)
+    # Force des retours à la ligne propres devant les vrais choix A), B), C) sans couper "(A, B ou C)"
+    text = re.sub(r"(?<!ou)[ \t]+([ABC]\))[ \t]+", r"\n\1 ", text)
     text = re.sub(r"\n{3,}", "\n\n", text)
     text = re.sub(r"[ \t]+(#\w+)", r"\n\n\1", text, count=1)
     text = re.sub(r"[ \t]*(Donne ta réponse|Écris ta réponse|Dis-nous en commentaire)", r"\n\n\1", text)
@@ -149,7 +149,9 @@ def generate_post_with_gemini(history_text: str, subject: str, needs_formula: bo
         'Exemple : "$f(x) = \\frac{2x+1}{x-3}$" ou "$U = R \\times I$".'
         if needs_formula
         else '3. Comme la matière est littéraire ou SVT, laisse le champ "formule" STRICTEMENT VIDE : "". '
-        'Le champ "texte_tableau" contiendra la notion clé, la question courte ou la citation (max 65 caractères, sans LaTeX).'
+        'Le champ "texte_tableau" doit contenir UNIQUEMENT une QUESTION COURTE, une accroche ou une phrase à trou '
+        '(ex: "Conférence de Bandung : en quelle année ?"). '
+        "INTERDICTION ABSOLUE d'y écrire la réponse, la date correcte ou la solution du quiz."
     )
 
     prompt = f"""Tu es un professeur expérimenté d'École en ligne C.I. (programme secondaire ivoirien : 3e, 2nde, 1re, Terminale).
@@ -168,18 +170,18 @@ Consignes strictes :
 {formula_rule}
 4. Dans la légende ("caption"), INTERDICTION ABSOLUE d'utiliser des symboles LaTeX ($, \\, \\frac, {{, }}) ou des étoiles Markdown (**). Écris en français naturel.
 5. Structure de "caption" aérée avec des retours à la ligne (\\n) :
-   - Titre court en majuscules
-   - Saut de ligne + question ou mini-défi clair
-   - Saut de ligne + 3 choix sur des lignes séparées (A) ...\\nB) ...\\nC) ...) OU question ouverte courte (ex: "Selon toi, quel auteur défend cette idée ?")
-   - Saut de ligne + appel naturel à répondre en commentaire
-   - Saut de ligne + hashtags (#EcoleEnLigneCI #CoteDIvoire #Revision + hashtag de la matière)
+  - Titre court en majuscules
+  - Saut de ligne + question ou mini-défi clair
+  - Saut de ligne + 3 choix sur des lignes séparées (A) ...\\nB) ...\\nC) ...) OU question ouverte courte (ex: "Selon toi, quel auteur défend cette idée ?")
+  - Saut de ligne + appel naturel à répondre en commentaire
+  - Saut de ligne + hashtags (#EcoleEnLigneCI #CoteDIvoire #Revision + hashtag de la matière)
 
 Réponds UNIQUEMENT par un objet JSON valide :
 {{
   "matiere": "Ex: Piège de Maths : ou SVT : ou Physique-Chimie : ou Philosophie : ou Histoire-Géo :",
   "titre": "Consigne courte (max 34 caractères, sans LaTeX)",
   "formule": "Expression entre $...$ pour Maths/PC uniquement, sinon vide",
-  "texte_tableau": "Notion/citation courte pour SVT/Philo/Hist-Géo (max 65 caractères), sinon vide",
+  "texte_tableau": "Question courte ou accroche sans la réponse pour SVT/Philo/Hist-Géo (max 65 caractères), sinon vide",
   "niveau": "Ex: 3ème ou 2nde ou 1re D ou Tle C & D ou Tle A & D",
   "caption": "Légende naturelle prête à publier, sans aucun symbole $ ni \\\\"
 }}"""
